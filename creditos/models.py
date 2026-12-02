@@ -43,6 +43,20 @@ class EstadoCuenta(models.Model):
     def __str__(self):
         return f"Estado de cuenta de {self.cliente} al {self.fecha_corte:%d/%m/%Y}"
 
+    @property
+    def estado_a_hoy(self):
+        """El estado a la fecha de hoy: uno POR_VENCER cuya fecha de pago ya pasó está
+        EN_MORA aunque el proceso diario aún no lo haya marcado (ver corte.estados_vencidos)."""
+        from django.utils import timezone
+
+        if self.estado == self.Estado.POR_VENCER and self.fecha_pago < timezone.localdate():
+            return self.Estado.EN_MORA
+        return self.estado
+
+    @property
+    def estado_a_hoy_display(self):
+        return self.Estado(self.estado_a_hoy).label
+
 
 class Compra(models.Model):
     """Fiado registrado. Guarda los valores calculados (TEM, días, capital
@@ -198,6 +212,16 @@ class Cuota(models.Model):
 
     def __str__(self):
         return f"Cuota {self.numero} de la compra {self.compra_id}"
+
+    @property
+    def estado_a_hoy_display(self):
+        """Pendiente con el vencimiento ya pasado se muestra como vencida, aunque el
+        proceso diario aún no la haya marcado (mismo criterio que el bloqueo de t8)."""
+        from django.utils import timezone
+
+        if self.estado == self.Estado.PENDIENTE and self.fecha_vencimiento < timezone.localdate():
+            return self.Estado.VENCIDA.label
+        return self.get_estado_display()
 
 
 class Pago(models.Model):

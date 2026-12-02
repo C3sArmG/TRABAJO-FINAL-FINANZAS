@@ -115,7 +115,8 @@ class HojaResumen(PantallasBase):
         filas = filas_del_cronograma(self.resumen(compra).content.decode())
         self.assertEqual(filas, [
             ["Gracia", "26/10/2026", "S/ 350.00", "S/ 5.56", "S/ 0.00", "S/ 0.00", "S/ 355.56", ""],
-            ["1", "26/11/2026", "S/ 355.56", "S/ 10.67", "S/ 84.99", "S/ 95.66", "S/ 270.57", "Pendiente"],
+            # Reloj de prueba: 01/12/2026. La 1.ª cuota (26/11) ya venció sin pagarse.
+            ["1", "26/11/2026", "S/ 355.56", "S/ 10.67", "S/ 84.99", "S/ 95.66", "S/ 270.57", "Vencida"],
             ["2", "26/12/2026", "S/ 270.57", "S/ 8.12", "S/ 87.54", "S/ 95.66", "S/ 183.03", "Pendiente"],
             ["3", "26/01/2027", "S/ 183.03", "S/ 5.49", "S/ 90.17", "S/ 95.66", "S/ 92.86", "Pendiente"],
             ["4", "26/02/2027", "S/ 92.86", "S/ 2.79", "S/ 92.86", "S/ 95.65", "S/ 0.00", "Pendiente"],

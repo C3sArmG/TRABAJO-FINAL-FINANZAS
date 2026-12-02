@@ -111,6 +111,28 @@ La vista previa muestra la TCEA con su ayuda y, con cuotas, la fila de gracia co
 | Rechazo por pago parcial | El pago debe ser el total: S/ X. No se aceptan pagos parciales. |
 | Rechazo por fecha anterior | La fecha de pago no puede ser anterior a las compras incluidas (dd/mm/aaaa). |
 
+## Dashboard (t10)
+
+| Cifra | Texto |
+|---|---|
+| Créditos activos | Compras con algo por pagar, de N clientes. |
+| Total por cobrar | Cuotas sin pagar y pagos únicos pendientes, con su interés. Sin mora. |
+| Capital por cobrar | Suma de los saldos deudores: lo que ocupa el límite de crédito de tus clientes. |
+| Clientes en mora | Con algún estado de cuenta vencido sin pagar. No pueden comprar hasta ponerse al día. |
+| Debe hoy | Incluye la deuda vencida, los intereses por mora y el interés compensatorio de los días de atraso. |
+| Próximos vencimientos | Cuotas y pagos únicos sin pagar que vencen de hoy a 30 días. |
+| Situación | En mora: tiene un estado de cuenta vencido. Por vencer: tiene un estado de cuenta por pagar. Cancelado: ya pagó todo lo que compró. Al día: cualquier otro caso. |
+
+## Mi cuenta (cliente, t10)
+
+| Cifra | Texto |
+|---|---|
+| Límite de crédito | Deuda máxima que puedes tener en la bodega. |
+| Saldo deudor | Capital que aún debes, sin los intereses futuros. |
+| Crédito disponible | Lo que todavía puedes comprar al fiado. |
+| A pagar hoy | Suma la mora si ya pasó la fecha de pago. Se paga el total, sin pagos parciales. |
+| Bajo "Lo que debes" | Paga el total en la bodega: no se aceptan pagos parciales. Si pagas hasta la fecha de pago, no hay mora. |
+
 ## Terminado cuando
 
 - [x] El responsable de t4 revisó y ajustó los textos.

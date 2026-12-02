@@ -5,7 +5,7 @@
 {% with cliente=estado.cliente %}
 <h1 class="h3 fw-bold">Estado de cuenta de {{ cliente.nombres }} {{ cliente.apellidos }}</h1>
 <p class="text-secondary">Corte del {{ estado.fecha_corte|date:"d/m/Y" }} · pagar hasta el {{ estado.fecha_pago|date:"d/m/Y" }} ·
-  {% include "creditos/_estado_cuenta_badge.html" with estado=estado.estado etiqueta=estado.get_estado_display %}</p>
+  {% include "creditos/_estado_cuenta_badge.html" with estado=estado.estado_a_hoy etiqueta=estado.estado_a_hoy_display %}</p>
 
 {% if compras %}
 <section class="card shadow-sm mb-4" aria-labelledby="titulo-compras">
@@ -13,7 +13,7 @@
   <div class="card-body"><div class="table-responsive">
     <table class="table table-sm tabla-cifras mb-0">
       <thead><tr><th>Fecha</th><th>Compra</th><th class="num">Importe</th><th class="num">Días</th><th class="num">Interés</th><th class="num">Total</th></tr></thead>
-      <tbody>{% for l in compras %}<tr><td>{{ l.compra.fecha_hora_compra|date:"d/m/Y H:i" }}</td><td><a href="{% url 'creditos:resumen_compra' l.compra.pk %}">N.º {{ l.compra.pk }}</a></td><td class="num">{{ l.importe|soles }}</td><td class="num">{{ l.dias }}</td><td class="num">{{ l.interes|soles }}</td><td class="num">{{ l.total|soles }}</td></tr>{% endfor %}</tbody>
+      <tbody>{% for l in compras %}<tr><td>{{ l.compra.fecha_hora_compra|date:"d/m/Y H:i" }}</td><td><a href="{% if para_cliente %}{% url 'creditos:mi_compra' l.compra.pk %}{% else %}{% url 'creditos:resumen_compra' l.compra.pk %}{% endif %}">N.º {{ l.compra.pk }}</a></td><td class="num">{{ l.importe|soles }}</td><td class="num">{{ l.dias }}</td><td class="num">{{ l.interes|soles }}</td><td class="num">{{ l.total|soles }}</td></tr>{% endfor %}</tbody>
     </table>
   </div></div>
 </section>
@@ -25,7 +25,7 @@
   <div class="card-body"><div class="table-responsive">
     <table class="table table-sm tabla-cifras mb-0">
       <thead><tr><th>Compra</th><th>N.º de cuota</th><th>Vence</th><th class="num">Interés</th><th class="num">Amortización</th><th class="num">Cuota</th><th>Estado</th></tr></thead>
-      <tbody>{% for c in cuotas %}<tr><td><a href="{% url 'creditos:resumen_compra' c.compra_id %}">N.º {{ c.compra_id }}</a></td><td>{{ c.numero }} de {{ c.compra.n_cuotas }}</td><td>{{ c.fecha_vencimiento|date:"d/m/Y" }}</td><td class="num">{{ c.interes|soles }}</td><td class="num">{{ c.amortizacion|soles }}</td><td class="num">{{ c.cuota|soles }}</td><td>{{ c.get_estado_display }}</td></tr>{% endfor %}</tbody>
+      <tbody>{% for c in cuotas %}<tr><td><a href="{% if para_cliente %}{% url 'creditos:mi_compra' c.compra_id %}{% else %}{% url 'creditos:resumen_compra' c.compra_id %}{% endif %}">N.º {{ c.compra_id }}</a></td><td>{{ c.numero }} de {{ c.compra.n_cuotas }}</td><td>{{ c.fecha_vencimiento|date:"d/m/Y" }}</td><td class="num">{{ c.interes|soles }}</td><td class="num">{{ c.amortizacion|soles }}</td><td class="num">{{ c.cuota|soles }}</td><td>{{ c.estado_a_hoy_display }}</td></tr>{% endfor %}</tbody>
     </table>
   </div></div>
 </section>
@@ -56,6 +56,19 @@
     </dl>
   </div>
 </section>
+{% elif para_cliente and deuda %}
+<section class="card shadow-sm mb-4" aria-labelledby="titulo-deuda">
+  <div class="card-header fw-semibold" id="titulo-deuda">Lo que debes al {{ fecha|date:"d/m/Y" }}</div>
+  <div class="card-body">
+    <dl class="row mb-0" id="deuda">
+      <dt class="col-sm-4">Deuda vencida</dt><dd class="col-sm-8">{{ deuda.deuda_vencida|soles }}</dd>
+      <dt class="col-sm-4">Intereses por mora</dt><dd class="col-sm-8">{{ deuda.interes_mora|soles }}{% if deuda.dias_mora %} ({{ deuda.dias_mora }} día{{ deuda.dias_mora|pluralize }} de atraso){% else %} (aún a tiempo){% endif %}</dd>
+      <dt class="col-sm-4">Interés compensatorio por los días de mora</dt><dd class="col-sm-8">{{ deuda.interes_compensatorio_mora|soles }}</dd>
+      <dt class="col-sm-4">Total a pagar hoy</dt><dd class="col-sm-8 fw-bold">{{ deuda.total|soles }}</dd>
+    </dl>
+    <p class="form-text mb-0">Paga el total en la bodega: no se aceptan pagos parciales. Si pagas hasta el {{ estado.fecha_pago|date:"d/m/Y" }}, no hay mora.</p>
+  </div>
+</section>
 {% elif form %}
 <section class="card shadow-sm mb-4" aria-labelledby="titulo-pagar">
   <div class="card-header fw-semibold" id="titulo-pagar">Registrar el pago</div>
@@ -84,6 +97,10 @@
   </div>
 </section>
 {% endif %}
+{% if para_cliente %}
+<p><a href="{% url 'cuentas:panel_cliente' %}">← Volver a mi cuenta</a></p>
+{% else %}
 <p><a href="{% url 'creditos:cortes' %}">← Volver a corte y pagos</a> · <a href="{% url 'clientes:detalle_cliente' cliente.pk %}">Ver cliente</a></p>
+{% endif %}
 {% endwith %}
 {% endblock %}

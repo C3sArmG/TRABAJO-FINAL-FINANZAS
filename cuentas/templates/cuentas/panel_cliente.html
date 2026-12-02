@@ -1,10 +1,42 @@
 {% extends "base.html" %}
+{% load formato %}
 {% block titulo %}Mi cuenta{% endblock %}
 {% block contenido %}
 <h1 class="h3 fw-bold">Mi cuenta en {{ tienda.nombre_comercial }}</h1>
-<p class="text-secondary">Aquí verás tu estado de cuenta, tu cronograma y tus fechas de pago.</p>
-<div class="row g-3">
-  <div class="col-md-6"><div class="tarjeta-opcion"><div class="fw-semibold">Estado de cuenta</div><div class="etiqueta">Pendiente (tareas t9 y t10)</div></div></div>
-  <div class="col-md-6"><div class="tarjeta-opcion"><div class="fw-semibold">Cronograma de pagos</div><div class="etiqueta">Pendiente (tarea t10)</div></div></div>
+{% if not cliente %}
+  <div class="alert alert-info" role="alert">Tu usuario aún no está ligado a tu ficha de cliente. Pídele a la bodega que lo revise.</div>
+{% else %}
+<p class="text-secondary">{{ cliente.nombres }} {{ cliente.apellidos }} · Situación: {% include "clientes/_situacion.html" %}</p>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="tarjeta-opcion h-100"><div class="etiqueta">Límite de crédito</div><div class="h4 fw-bold mb-0">{{ credito.limite|soles }}</div><div class="form-text">Deuda máxima que puedes tener en la bodega.</div></div></div>
+  <div class="col-md-4"><div class="tarjeta-opcion h-100"><div class="etiqueta">Saldo deudor</div><div class="h4 fw-bold mb-0">{{ credito.saldo_deudor|soles }}</div><div class="form-text">Capital que aún debes, sin los intereses futuros.</div></div></div>
+  <div class="col-md-4"><div class="tarjeta-opcion h-100"><div class="etiqueta">Crédito disponible</div><div class="h4 fw-bold mb-0">{{ credito.disponible|soles }}</div><div class="form-text">Lo que todavía puedes comprar al fiado.</div></div></div>
 </div>
+
+<section class="card shadow-sm mb-4" aria-labelledby="titulo-estados">
+  <div class="card-header fw-semibold" id="titulo-estados">Mis estados de cuenta</div>
+  <div class="card-body">
+    {% if estados %}
+    <div class="table-responsive"><table class="table table-sm tabla-cifras mb-0">
+      <thead><tr><th>Corte</th><th>Pagar hasta</th><th class="num">Total del mes</th><th class="num">A pagar hoy</th><th>Estado</th><th></th></tr></thead>
+      <tbody>{% for e, deuda in estados %}<tr><td>{{ e.fecha_corte|date:"d/m/Y" }}</td><td>{{ e.fecha_pago|date:"d/m/Y" }}</td><td class="num">{{ e.total_a_pagar|soles }}</td><td class="num fw-semibold">{% if deuda %}{{ deuda.total|soles }}{% else %}—{% endif %}</td><td>{% include "creditos/_estado_cuenta_badge.html" with estado=e.estado_a_hoy etiqueta=e.estado_a_hoy_display %}</td><td class="text-end"><a href="{% url 'creditos:mi_estado_cuenta' e.pk %}">Ver</a></td></tr>{% endfor %}</tbody>
+    </table></div>
+    <p class="form-text mb-0">«A pagar hoy» suma la mora si ya pasó la fecha de pago. Se paga el total, sin pagos parciales.</p>
+    {% else %}<p class="mb-0 text-secondary">Aún no tienes estados de cuenta: se generan el día de corte.</p>{% endif %}
+  </div>
+</section>
+
+<section class="card shadow-sm" aria-labelledby="titulo-compras">
+  <div class="card-header fw-semibold" id="titulo-compras">Mis compras y cronogramas</div>
+  <div class="card-body">
+    {% if compras %}
+    <div class="table-responsive"><table class="table table-sm tabla-cifras mb-0">
+      <thead><tr><th>N.º</th><th>Fecha</th><th>Modalidad</th><th class="num">Importe</th><th>Estado</th><th></th></tr></thead>
+      <tbody>{% for c in compras %}<tr><td>{{ c.pk }}</td><td>{{ c.fecha_hora_compra|date:"d/m/Y H:i" }}</td><td>{{ c.get_modalidad_pago_display }}{% if c.n_cuotas %} ({{ c.n_cuotas }} cuotas){% endif %}</td><td class="num">{{ c.importe|soles }}</td><td>{{ c.get_estado_display }}</td><td class="text-end"><a href="{% url 'creditos:mi_compra' c.pk %}">{% if c.n_cuotas %}Cronograma{% else %}Detalle{% endif %}</a></td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="mb-0 text-secondary">Aún no tienes compras.</p>{% endif %}
+  </div>
+</section>
+{% endif %}
 {% endblock %}

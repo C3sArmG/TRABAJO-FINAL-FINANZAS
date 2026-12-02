@@ -154,12 +154,12 @@ def filas_con_gracia(importe, capital_capitalizado, fecha_pago, filas):
         )
     ]
     for fila in filas:
-        estado = getattr(fila, "estado", None)  # solo las cuotas guardadas lo tienen
+        # Solo las cuotas guardadas tienen estado; se muestra a la fecha de hoy.
+        estado = getattr(fila, "estado_a_hoy_display", "")
         visibles.append(
             FilaVisible(
                 fila.numero, fila.fecha_vencimiento, fila.saldo_inicial, fila.interes,
-                fila.amortizacion, fila.cuota, fila.saldo_final,
-                estado=Cuota.Estado(estado).label if estado else "",
+                fila.amortizacion, fila.cuota, fila.saldo_final, estado=estado,
             )
         )
     return visibles

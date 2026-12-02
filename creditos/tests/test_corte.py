@@ -124,7 +124,9 @@ class MoraYPago(BaseCorte):
         proceso_diario(date(2026, 11, 26))  # el día de pago aún no está en mora
         estado.refresh_from_db()
         self.assertEqual(estado.estado, EstadoCuenta.Estado.POR_VENCER)
-        self.assertEqual(situacion_cliente(self.cliente), Situacion.POR_VENCER)
+        self.assertEqual(situacion_cliente(self.cliente, date(2026, 11, 26)), Situacion.POR_VENCER)
+        # Pasada la fecha de pago ya está en mora, aunque el proceso diario no haya corrido.
+        self.assertEqual(situacion_cliente(self.cliente, date(2026, 11, 27)), Situacion.EN_MORA)
         resultado = proceso_diario(date(2026, 11, 27))
         self.assertEqual(resultado.a_mora, [estado])
         estado.refresh_from_db()
@@ -255,5 +257,7 @@ class PantallasDeCorte(BaseCorte):
     def test_la_ficha_del_cliente_muestra_situacion_y_estados(self):
         self.estado_b()
         ficha = self.client.get(reverse("clientes:detalle_cliente", args=[self.cliente.pk]))
-        self.assertContains(ficha, "Por vencer")
+        # Al 01/12 la cuota del 26/11 ya venció: se ve "En mora" aunque el proceso diario no corrió.
+        self.assertContains(ficha, "En mora")
+        self.assertNotContains(ficha, "Por vencer</span>")
         self.assertContains(ficha, reverse("creditos:estado_cuenta", args=[EstadoCuenta.objects.get().pk]))

@@ -64,7 +64,7 @@
   {% if compras %}
   <div class="table-responsive"><table class="table table-sm tabla-cifras mb-0">
     <thead><tr><th>N.º</th><th>Fecha</th><th>Modalidad</th><th class="num">Importe</th><th>Estado</th><th></th></tr></thead>
-    <tbody>{% for c in compras %}<tr><td>{{ c.pk }}</td><td>{{ c.fecha_hora_compra|date:"d/m/Y H:i" }}</td><td>{{ c.get_modalidad_pago_display }}{% if c.n_cuotas %} ({{ c.n_cuotas }}){% endif %}</td><td class="num">{{ c.importe|soles }}</td><td>{{ c.get_estado_display }}</td><td><a href="{% url 'creditos:resumen_compra' c.pk %}">Hoja resumen</a></td></tr>{% endfor %}</tbody>
+    <tbody>{% for c in compras %}<tr><td>{{ c.pk }}</td><td>{{ c.fecha_hora_compra|date:"d/m/Y H:i" }}</td><td>{{ c.get_modalidad_pago_display }}{% if c.n_cuotas %} ({{ c.n_cuotas }}){% endif %}</td><td class="num">{{ c.importe|soles }}</td><td>{{ c.get_estado_display }}</td><td><a href="{% url 'creditos:resumen_compra' c.pk %}">Cronograma</a></td></tr>{% endfor %}</tbody>
   </table></div>
   {% else %}<p class="mb-0 text-secondary">Aún no tiene compras.</p>{% endif %}
 </div></section>
@@ -72,7 +72,7 @@
   {% if estados %}
   <div class="table-responsive"><table class="table table-sm tabla-cifras mb-0">
     <thead><tr><th>Corte</th><th>Pago</th><th class="num">Total a pagar</th><th>Estado</th><th></th></tr></thead>
-    <tbody>{% for e in estados %}<tr><td>{{ e.fecha_corte|date:"d/m/Y" }}</td><td>{{ e.fecha_pago|date:"d/m/Y" }}</td><td class="num">{{ e.total_a_pagar|soles }}</td><td>{% include "creditos/_estado_cuenta_badge.html" with estado=e.estado etiqueta=e.get_estado_display %}</td><td><a href="{% url 'creditos:estado_cuenta' e.pk %}">Ver</a></td></tr>{% endfor %}</tbody>
+    <tbody>{% for e in estados %}<tr><td>{{ e.fecha_corte|date:"d/m/Y" }}</td><td>{{ e.fecha_pago|date:"d/m/Y" }}</td><td class="num">{{ e.total_a_pagar|soles }}</td><td>{% include "creditos/_estado_cuenta_badge.html" with estado=e.estado_a_hoy etiqueta=e.estado_a_hoy_display %}</td><td><a href="{% url 'creditos:estado_cuenta' e.pk %}">Ver</a></td></tr>{% endfor %}</tbody>
   </table></div>
   {% else %}<p class="mb-0 text-secondary">Aún no tiene estados de cuenta: se generan en la fecha de corte.</p>{% endif %}
 </div></section>

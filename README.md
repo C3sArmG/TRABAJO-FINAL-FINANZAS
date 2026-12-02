@@ -61,7 +61,7 @@ DATABASE_URL=postgres://usuario:clave@localhost:5432/cuenta_corriente python man
 
 ## Estado
 
-En desarrollo. Ya están el modelo de datos completo, el ingreso con usuario y contraseña, los roles, la auditoría y el cálculo financiero (`creditos/calculo.py`). Faltan los CRUD, el corte y los pagos; las compras (t8) ya están, en soles, con vista previa y hoja resumen.
+Ya están el modelo de datos, el ingreso con roles y auditoría, el cálculo financiero (`creditos/calculo.py`), los CRUD de tiendas, productos y clientes (t7), las compras en soles con vista previa y hoja resumen (t8), el corte, los pagos y la mora (t9, `python manage.py proceso_diario`), y el cronograma, el dashboard y la cuenta del cliente (t10).
 
 ## Cómo trabajar
 

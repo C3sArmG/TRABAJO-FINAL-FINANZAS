@@ -39,7 +39,7 @@
         <td class="num">{{ e.total_capital|soles }}</td>
         <td class="num">{{ e.total_interes|soles }}</td>
         <td class="num fw-semibold">{{ e.total_a_pagar|soles }}</td>
-        <td>{% include "creditos/_estado_cuenta_badge.html" with estado=e.estado etiqueta=e.get_estado_display %}</td>
+        <td>{% include "creditos/_estado_cuenta_badge.html" with estado=e.estado_a_hoy etiqueta=e.estado_a_hoy_display %}</td>
         <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'creditos:estado_cuenta' e.pk %}">{% if e.estado == "PAGADO" %}Ver{% else %}Ver y pagar{% endif %}</a></td>
       </tr>
     {% endfor %}
