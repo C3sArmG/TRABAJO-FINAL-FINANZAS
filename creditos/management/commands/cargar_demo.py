@@ -1,14 +1,20 @@
-"""python manage.py cargar_demo --clave CLAVE (t15).
+"""python manage.py cargar_demo --clave CLAVE (t15, t14).
 
-Carga datos de prueba ficticios para la demostración: dos tiendas, sus usuarios,
-productos, cinco clientes de Bodega Magaly y sus compras (casos A a E de la
-spec 02), con los cortes y pagos de setiembre a noviembre de 2026.
+Carga datos de prueba ficticios para la demostración:
+
+- Juego 1, Bodega Magaly: cinco clientes con la condición por defecto (TEM 3 %) y
+  sus compras (casos A a E de la spec 02), con los cortes y pagos de setiembre a
+  noviembre de 2026.
+- Juego 2, Panadería Don Lucho: productos y cuatro clientes con tasa nominal
+  (TNA 24 % capitalizable diariamente, mora TEA 60 %, corte 15 a las 20:00, pago 25,
+  límite S/ 300, hasta 3 cuotas). Sin compras: se registran desde las pantallas
+  (docs/pruebas/resultados.md).
 
 Todos los usuarios de prueba usan la clave que se pasa con --clave (o la variable
 de entorno DEMO_CLAVE). Solo se puede cargar una vez en cada base de datos.
 """
 import os
-from datetime import date, datetime
+from datetime import date, datetime, time
 from decimal import Decimal as D
 from zoneinfo import ZoneInfo
 
@@ -26,6 +32,32 @@ from cuentas.models import Tienda, Usuario
 
 LIMA = ZoneInfo("America/Lima")
 RUC_BODEGA = "20600000001"
+RUC_PANADERIA = "20600000002"
+
+# Juego de datos 2 (t14, spec 08): otra tienda, de otro giro, con tasa nominal y
+# condiciones distintas. Sus compras se registran desde las pantallas al probar.
+PRODUCTOS_PANADERIA = [
+    ("Torta de chocolate", "", "UND", "42.00", "45.00", "AMBAS"),
+    ("Keke de naranja", "", "UND", "14.00", "15.00", "AMBAS"),
+    ("Pan de yema", "", "UND", "0.50", "0.50", "AMBAS"),
+    ("Bocaditos (ciento)", "", "UND", "55.00", "60.00", "CUOTAS"),
+]
+
+CLIENTES_PANADERIA = [
+    ("71000001", "Pedro", "Quispe Ficticio", "900200001"),
+    ("71000002", "Elena", "Vargas Ficticia", "900200002"),
+    ("71000003", "Miguel", "Soto Ficticio", "900200003"),
+    ("71000004", "Julia", "Mendoza Ficticia", "900200004"),
+]
+
+CONDICION_PANADERIA = {
+    # Compensatoria: TNA 24 % con capitalización diaria.
+    "tipo_tasa_c": "NOMINAL", "periodo_c": 360, "valor_tasa_c": D("0.2400000"), "capitalizacion_c": 1,
+    # Moratoria: TEA 60 %.
+    "tipo_tasa_m": "EFECTIVA", "periodo_m": 360, "valor_tasa_m": D("0.6000000"),
+    "limite_credito": D("300.00"), "max_cuotas": 3,
+    "dia_corte": 15, "hora_corte": time(20, 0), "dia_pago": 25,
+}
 
 PRODUCTOS_BODEGA = [
     # descripción, marca, unidad, precio contado, precio lista, modalidad
@@ -48,7 +80,7 @@ CLIENTES_BODEGA = [
 
 
 class Command(BaseCommand):
-    help = "Carga datos de prueba ficticios (Bodega Magaly y Panadería Don Lucho)."
+    help = "Carga datos de prueba ficticios (juego 1: Bodega Magaly; juego 2: Panadería Don Lucho)."
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -70,14 +102,20 @@ class Command(BaseCommand):
             validate_password(clave)
         except ValidationError as error:
             raise CommandError(" ".join(error.messages)) from None
-        if Tienda.objects.filter(ruc=RUC_BODEGA).exists():
+        bodega_cargada = Tienda.objects.filter(ruc=RUC_BODEGA).exists()
+        juego2_cargado = Cliente.objects.filter(tienda__ruc=RUC_PANADERIA).exists()
+        if bodega_cargada and juego2_cargado:
             if opciones["si_no_existen"]:
                 self.stdout.write("Los datos de prueba ya estaban cargados: no se cambia nada.")
                 return
             raise CommandError("Los datos de prueba ya están cargados en esta base de datos.")
 
+        # El juego 2 se agregó después (t14): en una base con la bodega ya cargada solo
+        # se completa la panadería.
         with transaction.atomic():
-            self._cargar(clave)
+            if not bodega_cargada:
+                self._cargar(clave)
+            self._cargar_juego2()
 
         self.stdout.write(self.style.SUCCESS(
             "Datos de prueba cargados. Usuarios: sistema (administrador del sistema), "
@@ -93,7 +131,7 @@ class Command(BaseCommand):
             direccion="Jr. Los Pinos 145, San Juan de Lurigancho",
         )
         panaderia = Tienda.objects.create(
-            ruc="20600000002", nombre_comercial="Panadería Don Lucho", giro="PANADERIA",
+            ruc=RUC_PANADERIA, nombre_comercial="Panadería Don Lucho", giro="PANADERIA",
             direccion="Av. Próceres 820, San Juan de Lurigancho",
         )
         magaly = Usuario.objects.create_user(
@@ -158,3 +196,20 @@ class Command(BaseCommand):
 
         compra("Rosa", [("Leche evaporada 400 g", "12"), ("Azúcar rubia 1 kg", "6"),
                         ("Fideos spaghetti 1 kg", "5")], "PAGO_UNICO", None, lima(2026, 11, 28, 17, 5))
+
+    def _cargar_juego2(self):
+        """Panadería Don Lucho: productos, clientes y su condición nominal, sin compras."""
+        panaderia = Tienda.objects.get(ruc=RUC_PANADERIA)
+        for desc, marca, unidad, contado, lista, modalidad in PRODUCTOS_PANADERIA:
+            Producto.objects.create(
+                tienda=panaderia, descripcion=desc, marca=marca, unidad_medida=unidad,
+                precio_contado=D(contado), precio_lista=D(lista), modalidad_venta=modalidad,
+            )
+        for dni, nombres, apellidos, telefono in CLIENTES_PANADERIA:
+            cliente = Cliente.objects.create(
+                tienda=panaderia, dni=dni, nombres=nombres, apellidos=apellidos,
+                direccion="Av. Próceres, San Juan de Lurigancho", telefono=telefono,
+            )
+            CondicionCredito.objects.create(
+                cliente=cliente, vigente_desde=date(2026, 8, 1), **CONDICION_PANADERIA
+            )

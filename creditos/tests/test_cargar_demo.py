@@ -8,7 +8,8 @@ from zoneinfo import ZoneInfo
 from django.core.management import CommandError, call_command
 from django.test import TestCase
 
-from clientes.models import Cliente
+from catalogo.models import Producto
+from clientes.models import Cliente, CondicionCredito
 from creditos.models import Compra, EstadoCuenta, Pago
 from cuentas.models import Tienda, Usuario
 
@@ -30,8 +31,9 @@ class CargarDemo(TestCase):
     def test_carga_los_casos_de_la_spec_02(self):
         self.cargar(clave=CLAVE)
         self.assertEqual(Tienda.objects.count(), 2)
-        self.assertEqual(Cliente.objects.count(), 5)
-        self.assertEqual(Compra.objects.count(), 5)
+        self.assertEqual(Cliente.objects.filter(tienda__ruc="20600000001").count(), 5)
+        self.assertEqual(Cliente.objects.filter(tienda__ruc="20600000002").count(), 4)  # juego 2
+        self.assertEqual(Compra.objects.count(), 5)  # el juego 2 no trae compras
         carmen = Compra.objects.get(cliente__nombres="Carmen")  # caso A
         self.assertEqual((carmen.importe, carmen.cuotas.first().cuota), (D("480.00"), D("171.54")))
         pago = Pago.objects.get(estado_cuenta__cliente__nombres="Ana")  # caso E
@@ -68,6 +70,18 @@ class CargarDemo(TestCase):
         with self.assertRaisesMessage(CommandError, "demasiado corta"):
             self.cargar(clave="corta")
         self.assertFalse(Tienda.objects.exists())
+
+    def test_completa_el_juego_2_en_una_base_que_solo_tiene_la_bodega(self):
+        """Así queda Render, donde los datos se cargaron antes de que existiera el juego 2."""
+        self.cargar(clave=CLAVE)
+        panaderia = Cliente.objects.filter(tienda__ruc="20600000002")
+        CondicionCredito.objects.filter(cliente__in=panaderia).delete()
+        panaderia.delete()
+        Producto.objects.filter(tienda__ruc="20600000002").exclude(descripcion="Pan francés").delete()
+        self.cargar(clave=CLAVE, si_no_existen=True)
+        self.assertEqual(Cliente.objects.filter(tienda__ruc="20600000002").count(), 4)
+        self.assertEqual(Cliente.objects.filter(tienda__ruc="20600000001").count(), 5)  # no se duplica
+        self.assertEqual(Tienda.objects.count(), 2)
 
     def test_no_se_carga_dos_veces(self):
         self.cargar(clave=CLAVE)

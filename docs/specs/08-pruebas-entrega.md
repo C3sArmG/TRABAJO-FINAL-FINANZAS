@@ -4,6 +4,7 @@
 
 - Casos A a F de [02](02-calculo.md) desde las pantallas, con capturas.
 - Mínimo 2 juegos de datos. El segundo: otra tienda de otro giro, con tasa nominal y condiciones distintas.
+- **Hecho (t14):** [resultados](../pruebas/resultados.md). Juego 1 (Bodega Magaly, casos 1 a 3 del informe) y juego 2 (Panadería Don Lucho: TNA 24 % capitalizable diariamente, mora TEA 60 %, corte 15 a las 20:00, pago 25, límite S/ 300, 3 cuotas). Los 8 casos coinciden con el cálculo manual; automatizados en `creditos/tests/test_juego2.py`.
 
 ## Hosting (t13)
 
