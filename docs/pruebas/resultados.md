@@ -6,14 +6,16 @@ Los **resultados esperados** se calcularon aparte, a mano con las fórmulas del 
 
 Convenciones: 30/360, montos a 2 decimales y tasas a 7 decimales.
 
-## Juego 1 · Bodega Magaly (casos 1 a 3 del informe)
+## Juego 1 · Bodega Magaly (casos 1 a 3 del informe, más A y C de la spec 02)
 
 Condición: TEM 3 % (efectiva), mora TEM 5 % (efectiva), corte el 20 a las 23:59, pago el 26, límite S/ 500.
 
 | Caso | Entrada | Esperado | Sistema | Captura |
 |---|---|---|---|---|
+| A · Ejemplo del enunciado | Carmen, S/ 480.00, 15/09/2026, 3 cuotas | dg 11, Cg 485.23, R 171.54 (última 171.56), vencen 26/10, 26/11 y 26/12/2026 | Igual | `caso_a_hoja_resumen_1`, `caso_a_hoja_resumen_2` |
 | 1 · Cuotas sin mora | Ana, S/ 350.00, 10/10/2026, 4 cuotas | dg 16, Cg 355.56, R 95.66 (última 95.65), del 26/11/2026 al 26/02/2027, TCEA 42.58795 % | Igual | `c1_hoja_resumen_1`, `c1_hoja_resumen_2` |
 | 2 · Pago con mora | Cuota 95.66 que vence el 26/11, pagada el 30/11/2026 | 4 días, mora 0.62, compensatorio de los días de mora 0.38, total 96.66; imputación 0.62 / 11.05 / 84.99 | Igual | `c2_pago_con_mora` |
+| C · Compra después del corte | Jorge, S/ 350.00, 22/10/2026, 4 cuotas | Pasa al ciclo FC 20/11, FP 26/11; dg 34, Cg 361.92, R 97.37; primera cuota 26/12/2026, última 97.36 | Igual | `caso_c_hoja_resumen_1`, `caso_c_hoja_resumen_2` |
 | 3 · Pago único | Luis, S/ 200.00, 05/10/2026 | FP 26/10, 21 días, interés 4.18, total 204.18 | Igual | `c3_pago_unico`, `c3_pago_unico_2` |
 
 ## Juego 2 · Panadería Don Lucho (otro giro, otras condiciones)
@@ -39,4 +41,4 @@ Conversión de la tasa nominal: `TEP = (1 + 0.24/360)^360 − 1`; `TEM = (1 + TE
 
 ## Resultado
 
-Los 8 casos dan en el sistema exactamente lo esperado. En total hay 301 pruebas automáticas y todas pasan.
+Los 10 casos dan en el sistema exactamente lo esperado (el caso F, tasa nominal, queda cubierto por el juego 2). Hay más de 300 pruebas automáticas y todas pasan.

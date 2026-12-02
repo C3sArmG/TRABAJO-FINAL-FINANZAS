@@ -25,6 +25,7 @@
               <dt class="col-6 fw-normal text-secondary">Límite de crédito</dt><dd class="col-6 mb-0 text-end">{{ credito.limite|soles }}</dd>
               <dt class="col-6 fw-normal text-secondary">Saldo deudor</dt><dd class="col-6 mb-0 text-end">{{ credito.saldo_deudor|soles }}</dd>
               <dt class="col-6">Disponible</dt><dd class="col-6 mb-0 text-end fw-bold">{{ credito.disponible|soles }}</dd>
+              <dt class="col-6 fw-normal text-secondary">Máximo de cuotas</dt><dd class="col-6 mb-0 text-end">{{ credito.max_cuotas }}</dd>
             </dl>
           {% endif %}
         </div>

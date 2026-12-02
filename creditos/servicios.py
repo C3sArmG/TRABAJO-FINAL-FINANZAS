@@ -119,6 +119,7 @@ class ResumenCredito:
     limite: Decimal
     saldo_deudor: Decimal
     disponible: Decimal
+    max_cuotas: int | None = None
 
 
 @dataclass
@@ -225,7 +226,7 @@ def resumen_de_credito(cliente, fecha):
     saldo = saldo_deudor(cliente)
     # Si el límite se bajó por debajo de la deuda, el disponible es 0, no negativo.
     disponible = max(condicion.limite_credito - saldo, CERO)
-    return ResumenCredito(condicion.limite_credito, saldo, disponible)
+    return ResumenCredito(condicion.limite_credito, saldo, disponible, condicion.max_cuotas)
 
 
 def _cantidad_valida(producto, cantidad):

@@ -48,7 +48,7 @@ class CompraForm(forms.Form):
     n_cuotas = forms.IntegerField(
         label="Número de cuotas",
         required=False,
-        help_text="Desde 2 hasta el máximo del cliente.",
+        help_text="Desde 2 hasta el máximo pactado con el cliente, que ves junto a su crédito.",
     )
     fecha_hora = forms.DateTimeField(
         label="Fecha y hora",

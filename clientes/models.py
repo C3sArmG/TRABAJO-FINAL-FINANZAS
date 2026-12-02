@@ -140,7 +140,8 @@ class CondicionCredito(models.Model):
         choices=PERIODOS_DIAS,
         null=True,
         blank=True,
-        help_text="Solo para tasa nominal; no puede ser mayor que el periodo.",
+        help_text="Solo para tasa nominal: cada cuánto se suman los intereses al capital. "
+        "Déjala vacía si la tasa es efectiva.",
     )
 
     # Tasa moratoria (por pagar tarde)
@@ -170,7 +171,8 @@ class CondicionCredito(models.Model):
         choices=PERIODOS_DIAS,
         null=True,
         blank=True,
-        help_text="Solo para tasa nominal; no puede ser mayor que el periodo.",
+        help_text="Solo para tasa nominal: cada cuánto se suman los intereses al capital. "
+        "Déjala vacía si la tasa es efectiva.",
     )
 
     limite_credito = models.DecimalField(
@@ -183,7 +185,7 @@ class CondicionCredito(models.Model):
     max_cuotas = models.PositiveSmallIntegerField(
         "máximo de cuotas",
         default=6,
-        help_text="Entre 1 y 12.",
+        help_text="Entre 1 y 12. Con 1, el cliente solo puede comprar a pago único.",
     )
     dia_corte = models.PositiveSmallIntegerField(
         "día de corte",

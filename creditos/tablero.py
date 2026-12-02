@@ -129,3 +129,29 @@ def tablero(tienda, hoy):
             for codigo in (Situacion.AL_DIA, Situacion.POR_VENCER, Situacion.EN_MORA, Situacion.CANCELADO)
         },
     )
+
+
+def proximo_vencimiento_del_cliente(cliente, hoy):
+    """Lo primero que el cliente debe pagar desde hoy: su próxima cuota o pago único
+    sin pagar (t16: el cliente lo ve en su panel sin abrir el cronograma). None si nada."""
+    cuota = (
+        Cuota.objects.filter(compra__cliente=cliente, fecha_vencimiento__gte=hoy)
+        .exclude(estado=Cuota.Estado.PAGADA).select_related("compra")
+        .order_by("fecha_vencimiento", "compra_id", "numero").first()
+    )
+    unico = (
+        Compra.objects.filter(
+            cliente=cliente, modalidad_pago=Compra.Modalidad.PAGO_UNICO,
+            estado=Compra.Estado.PENDIENTE, fecha_pago__gte=hoy,
+        ).order_by("fecha_pago", "pk").first()
+    )
+    opciones = []
+    if cuota:
+        opciones.append(Vencimiento(
+            cuota.fecha_vencimiento, cliente, cuota.compra,
+            f"Cuota {cuota.numero} de {cuota.compra.n_cuotas}", cuota.cuota,
+        ))
+    if unico:
+        opciones.append(Vencimiento(unico.fecha_pago, cliente, unico, "Pago único",
+                                    unico.importe + unico.interes_compensatorio))
+    return min(opciones, key=lambda v: (v.fecha, v.compra.pk), default=None)

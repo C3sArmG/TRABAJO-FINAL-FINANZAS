@@ -284,7 +284,7 @@ class CasosDeLaSpecDesdeLaPantalla(BaseCompras):
                       "Elige el producto de la lista; cada opción empieza por su código.",
                       "Acepta hasta 3 decimales. Según la unidad del producto. "
                       "Ejemplo: 2 unidades o 0.500 kg.",
-                      "Desde 2 hasta el máximo del cliente.",
+                      "Desde 2 hasta el máximo pactado con el cliente, que ves junto a su crédito.",
                       "Elige el cliente que compra al fiado.",
                       "Un solo pago en la próxima fecha de pago, o en cuotas mensuales fijas."):
             self.assertContains(respuesta, texto)
