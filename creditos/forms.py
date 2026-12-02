@@ -12,7 +12,7 @@ from catalogo.models import Producto
 from clientes.models import Cliente
 from cuentas.permisos import de_la_tienda
 
-from .models import Compra
+from .models import Compra, Pago
 from .moneda import formatear_soles
 
 FORMATO_FECHA_HORA = "%Y-%m-%dT%H:%M"  # el que envía <input type="datetime-local">
@@ -124,3 +124,49 @@ class BaseLineasFormSet(BaseFormSet):
 
 
 LineasFormSet = formset_factory(LineaForm, formset=BaseLineasFormSet, extra=3)
+
+
+class ProcesoDiarioForm(forms.Form):
+    """Fecha a procesar con el botón del proceso diario (t9)."""
+
+    fecha = forms.DateField(
+        label="Fecha a procesar",
+        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+        help_text="Genera los estados de cuenta si es día de corte y pasa a mora lo vencido. "
+        "No puede ser futura.",
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["fecha"].initial = timezone.localdate
+        _estilo_bootstrap(self)
+
+    def clean_fecha(self):
+        fecha = self.cleaned_data["fecha"]
+        if fecha > timezone.localdate():
+            raise forms.ValidationError("La fecha no puede ser futura.")
+        return fecha
+
+
+class PagoForm(forms.Form):
+    """Pago total de un estado de cuenta (t9). No hay pagos parciales."""
+
+    fecha_pago = forms.DateField(
+        label="Fecha de pago",
+        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+        help_text="Día en que el cliente paga. Si es después del vencimiento, se suma mora.",
+    )
+    monto = forms.DecimalField(
+        label="Monto pagado",
+        max_digits=10, decimal_places=2, required=False,
+        help_text="Debe ser el total exacto; no se aceptan pagos parciales.",
+    )
+    medio_pago = forms.ChoiceField(
+        label="Medio de pago",
+        choices=Pago.Medio.choices,
+        help_text="Efectivo, Yape/Plin o transferencia.",
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _estilo_bootstrap(self)

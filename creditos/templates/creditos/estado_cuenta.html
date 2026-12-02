@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load formato %}
+{% block titulo %}Estado de cuenta{% endblock %}
+{% block contenido %}
+{% with cliente=estado.cliente %}
+<h1 class="h3 fw-bold">Estado de cuenta de {{ cliente.nombres }} {{ cliente.apellidos }}</h1>
+<p class="text-secondary">Corte del {{ estado.fecha_corte|date:"d/m/Y" }} · pagar hasta el {{ estado.fecha_pago|date:"d/m/Y" }} ·
+  {% include "creditos/_estado_cuenta_badge.html" with estado=estado.estado etiqueta=estado.get_estado_display %}</p>
+
+{% if compras %}
+<section class="card shadow-sm mb-4" aria-labelledby="titulo-compras">
+  <div class="card-header fw-semibold" id="titulo-compras">Compras de pago único (por fecha)</div>
+  <div class="card-body"><div class="table-responsive">
+    <table class="table table-sm tabla-cifras mb-0">
+      <thead><tr><th>Fecha</th><th>Compra</th><th class="num">Importe</th><th class="num">Días</th><th class="num">Interés</th><th class="num">Total</th></tr></thead>
+      <tbody>{% for l in compras %}<tr><td>{{ l.compra.fecha_hora_compra|date:"d/m/Y H:i" }}</td><td><a href="{% url 'creditos:resumen_compra' l.compra.pk %}">N.º {{ l.compra.pk }}</a></td><td class="num">{{ l.importe|soles }}</td><td class="num">{{ l.dias }}</td><td class="num">{{ l.interes|soles }}</td><td class="num">{{ l.total|soles }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div></div>
+</section>
+{% endif %}
+
+{% if cuotas %}
+<section class="card shadow-sm mb-4" aria-labelledby="titulo-cuotas">
+  <div class="card-header fw-semibold" id="titulo-cuotas">Cuotas que vencen en este ciclo</div>
+  <div class="card-body"><div class="table-responsive">
+    <table class="table table-sm tabla-cifras mb-0">
+      <thead><tr><th>Compra</th><th>N.º de cuota</th><th>Vence</th><th class="num">Interés</th><th class="num">Amortización</th><th class="num">Cuota</th><th>Estado</th></tr></thead>
+      <tbody>{% for c in cuotas %}<tr><td><a href="{% url 'creditos:resumen_compra' c.compra_id %}">N.º {{ c.compra_id }}</a></td><td>{{ c.numero }} de {{ c.compra.n_cuotas }}</td><td>{{ c.fecha_vencimiento|date:"d/m/Y" }}</td><td class="num">{{ c.interes|soles }}</td><td class="num">{{ c.amortizacion|soles }}</td><td class="num">{{ c.cuota|soles }}</td><td>{{ c.get_estado_display }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div></div>
+</section>
+{% endif %}
+
+<section class="card shadow-sm mb-4" aria-labelledby="titulo-totales">
+  <div class="card-header fw-semibold" id="titulo-totales">Totales del estado de cuenta</div>
+  <div class="card-body">
+    <dl class="row mb-0 tabla-cifras">
+      <dt class="col-sm-4">Capital</dt><dd class="col-sm-8">{{ estado.total_capital|soles }}</dd>
+      <dt class="col-sm-4">Interés compensatorio</dt><dd class="col-sm-8">{{ estado.total_interes|soles }}</dd>
+      <dt class="col-sm-4">Total a pagar</dt><dd class="col-sm-8 fw-bold">{{ estado.total_a_pagar|soles }}</dd>
+    </dl>
+  </div>
+</section>
+
+{% if pago %}
+<section class="card shadow-sm mb-4" aria-labelledby="titulo-pago">
+  <div class="card-header fw-semibold" id="titulo-pago">Pago registrado</div>
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-4">Fecha de pago</dt><dd class="col-sm-8">{{ pago.fecha_pago_efectiva|date:"d/m/Y" }} · {{ pago.get_medio_pago_display }}</dd>
+      <dt class="col-sm-4">Días de mora</dt><dd class="col-sm-8">{{ pago.dias_mora }}</dd>
+      <dt class="col-sm-4">Intereses por mora</dt><dd class="col-sm-8">{{ pago.interes_moratorio|soles }}</dd>
+      <dt class="col-sm-4">Interés compensatorio por los días de mora</dt><dd class="col-sm-8">{{ pago.interes_compensatorio_mora|soles }}</dd>
+      <dt class="col-sm-4">Monto pagado</dt><dd class="col-sm-8 fw-bold">{{ pago.monto_pagado|soles }}</dd>
+      <dt class="col-sm-4">Imputación</dt><dd class="col-sm-8">1.º mora {{ pago.a_mora|soles }} · 2.º interés {{ pago.a_interes|soles }} · 3.º capital {{ pago.a_capital|soles }}</dd>
+    </dl>
+  </div>
+</section>
+{% elif form %}
+<section class="card shadow-sm mb-4" aria-labelledby="titulo-pagar">
+  <div class="card-header fw-semibold" id="titulo-pagar">Registrar el pago</div>
+  <div class="card-body">
+    <p class="mb-2">Deuda al {{ fecha|date:"d/m/Y" }}:</p>
+    <dl class="row mb-3" id="deuda">
+      <dt class="col-sm-4">Deuda vencida</dt><dd class="col-sm-8">{{ deuda.deuda_vencida|soles }}</dd>
+      <dt class="col-sm-4">Intereses por mora</dt><dd class="col-sm-8">{{ deuda.interes_mora|soles }}{% if deuda.dias_mora %} ({{ deuda.dias_mora }} día{{ deuda.dias_mora|pluralize }} de atraso){% else %} (paga a tiempo){% endif %}</dd>
+      <dt class="col-sm-4">Interés compensatorio por los días de mora</dt><dd class="col-sm-8">{{ deuda.interes_compensatorio_mora|soles }}</dd>
+      <dt class="col-sm-4">Total a pagar</dt><dd class="col-sm-8 fw-bold">{{ deuda.total|soles }}</dd>
+    </dl>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+      <div class="row g-3">
+        <div class="col-md-4">{% include "creditos/_campo.html" with campo=form.fecha_pago %}</div>
+        <div class="col-md-4">{% include "creditos/_campo.html" with campo=form.monto %}</div>
+        <div class="col-md-4">{% include "creditos/_campo.html" with campo=form.medio_pago %}</div>
+      </div>
+      <p class="form-text">Se imputa en este orden: 1.º mora, 2.º interés compensatorio, 3.º capital. Durante la mora el interés compensatorio sigue corriendo, además del moratorio.</p>
+      <div class="d-flex gap-2">
+        <button type="submit" name="accion" value="calcular" class="btn btn-outline-primary">Calcular a esa fecha</button>
+        <button type="submit" name="accion" value="pagar" class="btn btn-principal">Registrar pago</button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endif %}
+<p><a href="{% url 'creditos:cortes' %}">← Volver a corte y pagos</a> · <a href="{% url 'clientes:detalle_cliente' cliente.pk %}">Ver cliente</a></p>
+{% endwith %}
+{% endblock %}

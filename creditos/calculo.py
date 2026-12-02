@@ -185,6 +185,18 @@ def dias_mora(fecha_pago, fecha_efectiva):
     return max(0, dias360(fecha_pago, fecha_efectiva))
 
 
+def interes_compensatorio_mora(deuda_vencida, tem, dias):
+    """Interés compensatorio que sigue corriendo durante los días de atraso.
+
+    Según el material del curso (separata Tasa descontada, pp. 9–10), en la mora
+    se cobran el interés moratorio y también el compensatorio, sobre la misma deuda
+    vencida y por los mismos días: DV × ((1 + TEM)^(dias/30) − 1).
+    """
+    if dias <= 0:
+        return redondear_monto(CERO)
+    return redondear_monto(Decimal(deuda_vencida) * (_factor(tem, dias) - UNO))
+
+
 def interes_moratorio(deuda_vencida, tem_mora, dias):
     """Interés por mora sobre la deuda que debió pagarse en la fecha de pago."""
     if dias <= 0:

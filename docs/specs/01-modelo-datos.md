@@ -19,7 +19,7 @@ El usuario es un modelo propio (`AbstractUser`) y `AUTH_USER_MODEL` se define de
 | DetalleCompra | compra, producto, cantidad (10,3), precio_lista, subtotal |
 | Cuota | compra, estado_cuenta (nulo), numero, fecha_vencimiento, saldo_inicial, interes, amortizacion, cuota, saldo_final, estado |
 | EstadoCuenta | cliente, fecha_corte, fecha_pago, total_capital, total_interes, total_a_pagar, estado, fecha_generacion |
-| Pago | estado_cuenta (uno a uno), usuario, fecha_pago_efectiva, dias_mora, deuda_vencida, interes_moratorio, a_mora, a_interes, a_capital, monto_pagado, medio_pago |
+| Pago | estado_cuenta (uno a uno), usuario, fecha_pago_efectiva, dias_mora, deuda_vencida, interes_moratorio, interes_compensatorio_mora, a_mora, a_interes, a_capital, monto_pagado, medio_pago |
 | Auditoria | usuario, tabla (40), operacion, id_registro, datos_anteriores (JSON), datos_nuevos (JSON), fecha_hora |
 
 Montos `DECIMAL(10,2)`. Tasas pactadas `DECIMAL(10,7)` guardadas como fracción (3 % = 0.0300000). `tem` y `tcea` `DECIMAL(12,7)`.

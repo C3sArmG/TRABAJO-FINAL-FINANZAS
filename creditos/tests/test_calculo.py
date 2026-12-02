@@ -14,6 +14,7 @@ from creditos.calculo import (
     dias_mora,
     fecha_del_mes,
     generar_cronograma,
+    interes_compensatorio_mora,
     interes_moratorio,
     interes_pago_unico,
     sumar_meses,
@@ -85,6 +86,11 @@ class CasosDeLaSpecTests(SimpleTestCase):
         mora = interes_moratorio(D("95.66"), TEM_MORA, dias)
         self.assertEqual((dias, mora), (4, D("0.62")))
         self.assertEqual(D("95.66") + mora, D("96.28"))
+
+    def test_caso_e_compensatorio_durante_la_mora(self):
+        # Material del curso: el compensatorio sigue corriendo en los días de atraso.
+        self.assertEqual(interes_compensatorio_mora(D("95.66"), D("0.03"), 4), D("0.38"))
+        self.assertEqual(interes_compensatorio_mora(D("95.66"), D("0.03"), 0), D("0.00"))
 
     def test_caso_f_tasa_nominal(self):
         self.assertEqual(convertir_a_tem("NOMINAL", D("0.36"), 360, 30), D("0.0300000"))
