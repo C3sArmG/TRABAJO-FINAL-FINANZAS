@@ -54,6 +54,19 @@ Cronograma del caso B:
 | 3 | 26/01/2027 | 183.03 | 5.49 | 90.17 | 95.66 | 92.86 |
 | 4 | 26/02/2027 | 92.86 | 2.79 | 92.86 | 95.65 | 0.00 |
 
+## Cómo usarlo desde otras tareas
+
+```python
+from creditos.calculo import asignar_ciclo, convertir_a_tem, dias360, generar_cronograma
+
+tem = convertir_a_tem(cond.tipo_tasa_c, cond.valor_tasa_c, cond.periodo_c, cond.capitalizacion_c)
+fc, fp = asignar_ciclo(fecha_hora_compra, cond.dia_corte, cond.hora_corte, cond.dia_pago)
+dg = dias360(timezone.localtime(fecha_hora_compra).date(), fp)
+cronograma = generar_cronograma(importe, tem, dg, n, fp, cond.dia_pago)  # .filas, .cuota_fija, .total_intereses
+```
+
+Para la TCEA: `calcular_tcea([(fecha_compra, -importe)] + [(f.fecha_vencimiento, f.cuota) for f in cronograma.filas])`. En pago único, el segundo flujo es `(fp, importe + interés)`.
+
 ## Terminado cuando
 
-- [ ] Hay pruebas automáticas de los casos A a F y pasan.
+- [x] Hay pruebas automáticas de los casos A a F y pasan (`creditos/tests/test_calculo.py`). También reproducen las cifras del brochure del informe (Anexo C).
