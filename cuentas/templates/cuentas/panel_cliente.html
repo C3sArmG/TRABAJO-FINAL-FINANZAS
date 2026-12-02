@@ -14,6 +14,10 @@
   <div class="col-md-4"><div class="tarjeta-opcion h-100"><div class="etiqueta">Crédito disponible</div><div class="h4 fw-bold mb-0">{{ credito.disponible|soles }}</div><div class="form-text">Lo que todavía puedes comprar al fiado.</div></div></div>
 </div>
 
+{% if proximo %}
+<p class="alert alert-light border mb-4" id="proximo-vencimiento"><strong>Lo próximo que vence:</strong> {{ proximo.detalle|lower }} de la compra N.º {{ proximo.compra.pk }}, el {{ proximo.fecha|date:"d/m/Y" }}, por {{ proximo.monto|soles }}.</p>
+{% endif %}
+
 <section class="card shadow-sm mb-4" aria-labelledby="titulo-estados">
   <div class="card-header fw-semibold" id="titulo-estados">Mis estados de cuenta</div>
   <div class="card-body">

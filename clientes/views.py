@@ -82,6 +82,8 @@ def nuevo_cliente(request):
         return redirect("clientes:detalle_cliente", pk=cliente.pk)
     return render(request, "formulario.html", {
         "titulo": "Nuevo cliente",
+        "introduccion": "Las condiciones de crédito ya vienen llenas con valores sugeridos: tasa de 3 % "
+        "mensual, mora de 5 %, corte el día 20 y pago el 26. Normalmente solo ajustas el límite de crédito.",
         "formularios": [
             ("Datos del cliente", form),
             ("Condiciones de crédito", condicion),

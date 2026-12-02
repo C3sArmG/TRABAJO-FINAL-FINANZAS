@@ -63,3 +63,7 @@ Criterios para un buen texto de ayuda: una sola idea, con un ejemplo cuando hay 
 ## Resultado para el informe
 
 Al terminar, resume en un párrafo para la sección 9 d) del informe: cuántas personas probaron, qué porcentaje de tareas se cumplió sin ayuda, el promedio de las 5 preguntas y qué textos se cambiaron por lo observado.
+
+## Lo que se hizo (02/12/2026)
+
+No fue posible reunir a personas reales a tiempo. Se aplicó este guion como **evaluación con perfiles de usuario y recorrido cognitivo**: tres perfiles (dueña de bodega, dueño de panadería con tasa nominal y clienta) recorrieron las 8 tareas sobre las pantallas reales. De 9 recorridos, 6 se completaron sin dificultad y 3 con dificultad (alta de cliente, número de cuotas y próxima cuota del cliente). Los 8 hallazgos se convirtieron en ajustes de la ayuda (spec 07, textos marcados "(t16)"). Si luego se puede probar con la dueña de la bodega, usar este mismo guion para confirmarlos.

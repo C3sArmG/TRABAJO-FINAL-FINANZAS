@@ -14,6 +14,7 @@ from cuentas.permisos import rol_requerido
 from .corte import Situacion, calcular_deuda, detalle_estado, situacion_cliente
 from .models import Compra, EstadoCuenta
 from .servicios import resumen_de_compra, resumen_de_credito
+from .tablero import proximo_vencimiento_del_cliente
 
 CLIENTE = Usuario.Rol.CLIENTE
 
@@ -49,6 +50,7 @@ def contexto_mi_cuenta(request):
         "cliente": cliente,
         "situacion": {"codigo": codigo, "etiqueta": Situacion.ETIQUETAS[codigo]},
         "credito": resumen_de_credito(cliente, hoy),
+        "proximo": proximo_vencimiento_del_cliente(cliente, hoy),
         "estados": estados,
         "compras": cliente.compras.order_by("-fecha_hora_compra")[:20],
         "hoy": hoy,

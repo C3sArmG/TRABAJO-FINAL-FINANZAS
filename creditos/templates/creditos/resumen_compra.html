@@ -19,7 +19,7 @@
       <dt class="col-sm-4">Importe</dt><dd class="col-sm-8 fw-bold">{{ compra.importe|soles }}</dd>
       <dt class="col-sm-4">Modalidad de pago</dt><dd class="col-sm-8">{{ compra.get_modalidad_pago_display }}{% if compra.n_cuotas %} ({{ compra.n_cuotas }} cuotas){% endif %}</dd>
       <dt class="col-sm-4">Fecha de corte</dt><dd class="col-sm-8">{{ compra.fecha_corte|date:"d/m/Y" }}</dd>
-      <dt class="col-sm-4">Fecha de pago</dt><dd class="col-sm-8">{{ compra.fecha_pago|date:"d/m/Y" }}</dd>
+      <dt class="col-sm-4">Fecha de pago</dt><dd class="col-sm-8">{{ compra.fecha_pago|date:"d/m/Y" }}{% if compra.n_cuotas %}<div class="form-text">En cuotas, aquí termina el periodo de gracia; la primera cuota vence un mes después.</div>{% endif %}</dd>
     </dl>
   </div>
 </section>
@@ -45,7 +45,7 @@
   <div class="card-header fw-semibold" id="titulo-tasas">Tasas</div>
   <div class="card-body">
     <dl class="row mb-0">
-      <dt class="col-sm-4">TEM</dt><dd class="col-sm-8">{{ compra.tem|tasa }} ({{ compra.tem|porcentaje_guardado }})</dd>
+      <dt class="col-sm-4">TEM</dt><dd class="col-sm-8">{{ compra.tem|tasa }} ({{ compra.tem|porcentaje_guardado }})<div class="form-text">Tasa efectiva mensual: el interés que se cobra por cada mes de deuda.</div></dd>
       <dt class="col-sm-4">TEA equivalente</dt><dd class="col-sm-8">{{ resumen.tea|porcentaje7 }}<div class="form-text">Tasa efectiva anual: lo que crece la deuda en 12 meses con la TEM de esta compra.</div></dd>
       <dt class="col-sm-4">Tasa moratoria</dt>
       <dd class="col-sm-8">{{ condicion.valor_tasa_m|porcentaje_guardado }} · tasa {{ condicion.get_tipo_tasa_m_display|lower }} · periodo {{ condicion.get_periodo_m_display|lower }}{% if condicion.tipo_tasa_m == "NOMINAL" %} · capitalización {{ condicion.get_capitalizacion_m_display|lower }}{% endif %}</dd>

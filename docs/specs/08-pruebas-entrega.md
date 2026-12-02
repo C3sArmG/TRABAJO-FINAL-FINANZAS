@@ -5,6 +5,7 @@
 - Casos A a F de [02](02-calculo.md) desde las pantallas, con capturas.
 - Mínimo 2 juegos de datos. El segundo: otra tienda de otro giro, con tasa nominal y condiciones distintas.
 - **Hecho (t14):** [resultados](../pruebas/resultados.md). Juego 1 (Bodega Magaly, casos 1 a 3 del informe) y juego 2 (Panadería Don Lucho: TNA 24 % capitalizable diariamente, mora TEA 60 %, corte 15 a las 20:00, pago 25, límite S/ 300, 3 cuotas). Los 8 casos coinciden con el cálculo manual; automatizados en `creditos/tests/test_juego2.py`.
+- **t16 (pruebas de usuario y ayuda):** no se pudo probar con personas reales; se hizo una evaluación con perfiles de usuario (dueña de bodega, dueño de panadería y clienta) y recorrido cognitivo sobre las pantallas reales, con el [guion](../pruebas/guion-usuarios.md). Salieron 8 hallazgos; los ajustes están en la spec 07 (textos marcados "(t16)") y en `creditos/tests/test_ayuda.py`: valores sugeridos en el alta de cliente, máximo de cuotas junto al crédito, explicación de la TEM y de la fecha de pago en cuotas, sin comandos técnicos en Corte y pagos, y "Lo próximo que vence" en Mi cuenta.
 
 ## Hosting (t13)
 

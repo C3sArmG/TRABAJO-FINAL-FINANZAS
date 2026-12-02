@@ -20,9 +20,9 @@
         <dl class="row mb-0">
           <dt class="col-sm-6">Fecha de la compra</dt><dd class="col-sm-6">{{ simulacion.fecha_compra|date:"d/m/Y" }}</dd>
           <dt class="col-sm-6">Fecha de corte</dt><dd class="col-sm-6">{{ simulacion.fecha_corte|date:"d/m/Y" }}</dd>
-          <dt class="col-sm-6">Fecha de pago</dt><dd class="col-sm-6">{{ simulacion.fecha_pago|date:"d/m/Y" }}</dd>
+          <dt class="col-sm-6">Fecha de pago</dt><dd class="col-sm-6">{{ simulacion.fecha_pago|date:"d/m/Y" }}{% if simulacion.n_cuotas %}<div class="form-text">En cuotas, aquí termina el periodo de gracia; la primera cuota vence un mes después.</div>{% endif %}</dd>
           <dt class="col-sm-6">Días hasta el pago</dt><dd class="col-sm-6">{{ simulacion.dias }}</dd>
-          <dt class="col-sm-6">TEM</dt><dd class="col-sm-6">{{ simulacion.tem|tasa }} ({{ simulacion.tem|porcentaje_guardado }})</dd>
+          <dt class="col-sm-6">TEM</dt><dd class="col-sm-6">{{ simulacion.tem|tasa }} ({{ simulacion.tem|porcentaje_guardado }})<div class="form-text">Tasa efectiva mensual: el interés que se cobra por cada mes de deuda.</div></dd>
         </dl>
       </div>
       <div class="col-md-6">
