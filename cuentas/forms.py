@@ -42,18 +42,22 @@ class LoginForm(AuthenticationForm):
         if username is None or not password:
             return self.cleaned_data
 
+        # 1. Si está bloqueado, ni siquiera se revisa la contraseña.
         usuario = Usuario.objects.filter(username__iexact=username).first()
         if usuario is not None and usuario.esta_bloqueado():
             raise self._error_bloqueado(usuario)
 
+        # 2. Contraseña incorrecta: se cuenta el fallo; al tercero, se bloquea.
         self.user_cache = authenticate(self.request, username=username, password=password)
         if self.user_cache is None:
             if usuario is not None:
                 usuario.registrar_fallo(MAX_INTENTOS, MINUTOS_DE_BLOQUEO)
                 if usuario.esta_bloqueado():
                     raise self._error_bloqueado(usuario)
+            # El mismo mensaje para usuario o contraseña: no revela qué usuarios existen.
             raise self.get_invalid_login_error()
 
+        # 3. Contraseña correcta: se valida la tienda y se reinicia el contador.
         self.confirm_login_allowed(self.user_cache)
         self.user_cache.limpiar_fallos()
         return self.cleaned_data

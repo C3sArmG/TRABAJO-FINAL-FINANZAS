@@ -22,6 +22,7 @@ class IngresarView(auth_views.LoginView):
     redirect_authenticated_user = True
 
     def form_valid(self, form):
+        # El enunciado exige registrar todas las operaciones, incluido cada ingreso.
         respuesta = super().form_valid(form)
         usuario = form.get_user()
         registrar(

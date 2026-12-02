@@ -87,6 +87,7 @@ class Usuario(AbstractUser):
         ADMIN_NEGOCIO = "ADMIN_NEGOCIO", "Administrador del negocio"
         CLIENTE = "CLIENTE", "Cliente"
 
+    # Se redefine para limitarlo a 50 caracteres, como en el análisis de datos (6.1).
     username = models.CharField(
         "usuario",
         max_length=50,
@@ -109,12 +110,14 @@ class Usuario(AbstractUser):
         default=Rol.CLIENTE,
         help_text="Define qué opciones puede usar esta persona.",
     )
+    # Bloqueo tras 3 intentos fallidos. Se guarda en la base porque cada intento
+    # es una petición distinta y la sesión del navegador se puede borrar.
     intentos_fallidos = models.PositiveSmallIntegerField(default=0)
     bloqueado_hasta = models.DateTimeField(null=True, blank=True)
 
     objects = UsuarioManager()
 
-    REQUIRED_FIELDS = []
+    REQUIRED_FIELDS = []  # createsuperuser solo pide usuario y contraseña
 
     class Meta:
         ordering = ["username"]
@@ -145,6 +148,7 @@ class Usuario(AbstractUser):
 
     def registrar_fallo(self, max_intentos, minutos):
         """Suma un intento fallido y bloquea al llegar al máximo."""
+        # F() suma dentro de la base: dos intentos simultáneos no se pisan.
         Usuario.objects.filter(pk=self.pk).update(
             intentos_fallidos=F("intentos_fallidos") + 1
         )

@@ -30,6 +30,7 @@ class EstadoCuenta(models.Model):
         verbose_name = "estado de cuenta"
         verbose_name_plural = "estados de cuenta"
         constraints = [
+            # Si el proceso diario se ejecuta dos veces, no se duplica el listado.
             models.UniqueConstraint(
                 fields=["cliente", "fecha_corte"], name="estado_cuenta_unico_por_corte"
             ),
@@ -64,6 +65,8 @@ class Compra(models.Model):
         related_name="compras",
         help_text="Condición con la que se calculó esta compra.",
     )
+    # Las compras en cuotas no se ligan aquí: cada cuota se liga al estado de
+    # cuenta del mes en que vence (ver Cuota.estado_cuenta).
     estado_cuenta = models.ForeignKey(
         EstadoCuenta,
         null=True,
@@ -165,6 +168,7 @@ class Cuota(models.Model):
         PAGADA = "PAGADA", "Pagada"
 
     compra = models.ForeignKey(Compra, on_delete=models.CASCADE, related_name="cuotas")
+    # Vacío hasta el corte del mes en que vence la cuota.
     estado_cuenta = models.ForeignKey(
         EstadoCuenta,
         null=True,
@@ -203,6 +207,7 @@ class Pago(models.Model):
         YAPE_PLIN = "YAPE_PLIN", "Yape / Plin"
         TRANSFERENCIA = "TRANSFERENCIA", "Transferencia"
 
+    # Uno a uno: sin pagos parciales, cada estado de cuenta se paga una sola vez.
     estado_cuenta = models.OneToOneField(
         EstadoCuenta, on_delete=models.PROTECT, related_name="pago"
     )

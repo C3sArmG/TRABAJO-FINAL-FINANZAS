@@ -17,6 +17,7 @@ class TiendaMiddleware:
         if usuario.is_authenticated:
             tienda = usuario.tienda
             if tienda is not None and tienda.estado == Tienda.Estado.BAJA:
+                # Una sesión ya abierta tampoco sobrevive a la baja de la tienda.
                 logout(request)
                 messages.error(request, "La tienda de este usuario está dada de baja.")
                 return redirect("cuentas:login")

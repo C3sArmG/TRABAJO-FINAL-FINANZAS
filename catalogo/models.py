@@ -98,6 +98,7 @@ class Producto(models.Model):
         return f"{self.codigo_producto} {self.descripcion}".strip()
 
     def save(self, *args, **kwargs):
+        # El informe define el código como autogenerado si no se escribe uno.
         if not self.codigo_producto:
             self.codigo_producto = self._generar_codigo()
         super().save(*args, **kwargs)
