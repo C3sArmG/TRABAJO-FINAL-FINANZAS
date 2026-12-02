@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load formato %}
+{% block titulo %}Nueva compra{% endblock %}
+{% block contenido %}
+<h1 class="h3 fw-bold">Nueva compra al fiado</h1>
+<p class="text-secondary">Elige el cliente y los productos, revisa la vista previa y confirma.</p>
+
+{% if identica %}
+  <div class="alert alert-warning" role="alert" id="aviso-identica">{{ aviso_identica }}</div>
+{% endif %}
+{% if simulacion %}{% include "creditos/_vista_previa.html" %}{% endif %}
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% for error in form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          {% include "creditos/_campo.html" with campo=form.cliente %}
+          {% if credito %}
+            {# Disponible a la vista apenas se elige al cliente, antes de armar la compra. #}
+            <dl class="row small mb-0 mt-2" id="credito-cliente" aria-label="Crédito del cliente">
+              <dt class="col-6 fw-normal text-secondary">Límite de crédito</dt><dd class="col-6 mb-0 text-end">{{ credito.limite|soles }}</dd>
+              <dt class="col-6 fw-normal text-secondary">Saldo deudor</dt><dd class="col-6 mb-0 text-end">{{ credito.saldo_deudor|soles }}</dd>
+              <dt class="col-6">Disponible</dt><dd class="col-6 mb-0 text-end fw-bold">{{ credito.disponible|soles }}</dd>
+            </dl>
+          {% endif %}
+        </div>
+        <div class="col-md-6">{% include "creditos/_campo.html" with campo=form.fecha_hora %}</div>
+        <div class="col-md-6">{% include "creditos/_campo.html" with campo=form.modalidad %}</div>
+        <div class="col-md-6">{% include "creditos/_campo.html" with campo=form.n_cuotas %}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-body">
+      <h2 class="h6">Productos</h2>
+      {{ lineas.management_form }}
+      {% for error in lineas.non_form_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+      {% for linea in lineas %}
+        <div class="row g-3 mb-2">
+          <div class="col-md-8">{% include "creditos/_campo.html" with campo=linea.producto %}</div>
+          <div class="col-md-4">{% include "creditos/_campo.html" with campo=linea.cantidad %}</div>
+        </div>
+      {% endfor %}
+      <p class="form-text mb-0">Las filas vacías se ignoran.</p>
+    </div>
+  </div>
+
+  {# Vista previa va primero: con Enter se previsualiza, nunca se confirma sin querer. #}
+  {# "Confirmar" solo aparece con una vista previa válida en pantalla. #}
+  <div class="d-flex gap-2">
+    <button type="submit" name="accion" value="previsualizar" class="btn btn-outline-primary">Ver vista previa</button>
+    {% if simulacion %}
+      {# Con una compra idéntica reciente se pide confirmación explícita y se envía el pk de la que se vio. #}
+      {% if identica %}<input type="hidden" name="confirmar_identica" value="{{ identica.pk }}">{% endif %}
+      <button type="submit" name="accion" value="confirmar" class="btn btn-principal">{% if identica %}Sí, registrar otra{% else %}Confirmar compra{% endif %}</button>
+    {% endif %}
+  </div>
+  {# Solo con idéntica que además excede el límite: confirmar "otra" se rechazaría. #}
+  {% if identica and simulacion.excede_limite %}
+    <p class="form-text text-danger mt-2 mb-0" id="aviso-excede-limite">Si registras otra, excederá el límite de crédito y no se guardará.</p>
+  {% endif %}
+  {% if simulacion %}
+    <p class="form-text mt-2">Al confirmar, el sistema vuelve a calcular todo antes de guardar. Si cambias algún dato, revisa la vista previa otra vez.</p>
+  {% else %}
+    <p class="form-text mt-2">Revisa la vista previa para poder confirmar la compra.</p>
+  {% endif %}
+</form>
+{% endblock %}

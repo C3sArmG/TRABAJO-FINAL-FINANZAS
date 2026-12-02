@@ -38,7 +38,7 @@
 | Nombres / Apellidos | Como figuran en su DNI. |
 | Dirección | Domicilio del cliente en la zona. |
 | Teléfono | Celular de 9 dígitos que empieza con 9. |
-| Moneda | Soles o dólares; una sola por cliente. |
+| Moneda | Soles (PEN). El sistema solo trabaja en soles. |
 | Tipo de tasa | Efectiva ya incluye la capitalización; nominal necesita indicar cada cuánto capitaliza. |
 | Periodo de la tasa | A cuánto tiempo corresponde la tasa. Ejemplo: mensual. |
 | Valor de la tasa | En porcentaje. Ejemplo: 3 para 3 %. |
@@ -55,11 +55,40 @@
 
 | Campo | Texto |
 |---|---|
+| Cliente | Elige el cliente que compra al fiado. |
 | Fecha y hora | Momento de la compra. No puede ser futura. |
-| Producto | Busca por código o descripción. |
-| Cantidad | Acepta hasta 3 decimales. Ejemplo: 0.500 kg. |
+| Producto | Elige el producto de la lista; cada opción empieza por su código. |
+| Cantidad | Acepta hasta 3 decimales. Según la unidad del producto. Ejemplo: 2 unidades o 0.500 kg. |
 | Modalidad de pago | Un solo pago en la próxima fecha de pago, o en cuotas mensuales fijas. |
 | Número de cuotas | Desde 2 hasta el máximo del cliente. |
+
+## Compra: avisos y rechazos (t8)
+
+| Dónde | Texto |
+|---|---|
+| Aviso de compra idéntica | Ya se registró una compra idéntica hace X minutos (compra N.º k). ¿Registrar otra? (con menos de un minuto: "hace menos de un minuto"; con uno: "hace 1 minuto") |
+| Botón con compra idéntica | Sí, registrar otra |
+| Aviso junto a ese botón, si la idéntica además excede el límite | Si registras otra, excederá el límite de crédito y no se guardará. |
+| Rechazo por límite | Compra rechazada: excede el límite de crédito. Disponible: S/ X |
+| Rechazo por límite, en cuotas (se añade) | Esta compra en cuotas ocupa S/ Y (importe más el interés del periodo de gracia). |
+| Rechazo por deuda vencida | Compra rechazada: el cliente tiene deuda vencida sin pagar desde el 26/09/2026. Podrá volver a comprar cuando se ponga al día. |
+| Rechazo por crédito que no es en soles | Compra rechazada: el sistema solo admite créditos en soles. |
+| Rechazo por producto borrado entre la vista previa y el registro | Un producto de la compra ya no existe. Revisa la lista de productos. |
+| Vista previa no revisada | Los datos cambiaron o no se revisó la vista previa. Revisa la vista previa antes de confirmar. |
+
+Las fechas de los ejemplos cambian con cada compra.
+
+## Hoja resumen y vista previa (t8)
+
+La hoja resumen es solo lectura y no tiene campos. Estas ayudas explican sus cifras:
+
+| Cifra | Texto |
+|---|---|
+| TEA equivalente | Tasa efectiva anual: lo que crece la deuda en 12 meses con la TEM de esta compra. |
+| TCEA | Costo efectivo anual del crédito: incluye todo lo que el cliente paga de más. Sirve para comparar con otros créditos. |
+| Fila "Gracia" | La fila «Gracia» muestra cómo el importe crece con el interés hasta la fecha de pago. Ese interés se suma al capital y no se paga aparte; no es una cuota. |
+
+La vista previa muestra la TCEA con su ayuda y, con cuotas, la fila de gracia con su ayuda.
 
 ## Pago
 
@@ -71,5 +100,5 @@
 
 ## Terminado cuando
 
-- [ ] Henry revisó y ajustó los textos.
+- [x] El responsable de t4 revisó y ajustó los textos.
 - [ ] Todos los campos de las pantallas finales tienen ayuda (se revisa en t16).

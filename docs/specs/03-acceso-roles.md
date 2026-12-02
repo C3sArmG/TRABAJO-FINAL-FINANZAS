@@ -35,5 +35,5 @@ El primer administrador del sistema se crea con `python manage.py createsuperuse
 ## Terminado cuando
 
 - [x] Cada rol entra y ve solo sus opciones.
-- [ ] Escribir la URL de otra tienda o de otro cliente responde 403 o 404. El filtro `de_la_tienda` está probado; falta usarlo en las pantallas de t7 y t8.
+- [ ] Escribir la URL de otra tienda o de otro cliente responde 403 o 404. El filtro `de_la_tienda` está probado. t8 ya lo usa (clientes y productos de "Nueva compra", la compra de la hoja resumen y los tipos de cambio); falta usarlo en las pantallas de t7.
 - [x] Existe un comando para crear el primer administrador del sistema.
