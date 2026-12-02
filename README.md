@@ -55,7 +55,7 @@ python manage.py test
 
 ## Estado
 
-En desarrollo. Ya están el modelo de datos completo, el ingreso con usuario y contraseña, los roles y la auditoría. Faltan el cálculo financiero, los CRUD, las compras, el corte y los pagos.
+En desarrollo. Ya están el modelo de datos completo, el ingreso con usuario y contraseña, los roles, la auditoría y el cálculo financiero (`creditos/calculo.py`). Faltan los CRUD, las compras, el corte y los pagos.
 
 ## Cómo trabajar
 
