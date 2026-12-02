@@ -15,6 +15,7 @@ Archivo `creditos/calculo.py`: **funciones puras**, sin base de datos ni pantall
 | `generar_cronograma(importe, tem, dias_gracia, n, fecha_pago, dia_pago) -> Cronograma` | Capital capitalizado, cuota y filas |
 | `dias_mora(fecha_pago, fecha_efectiva) -> int` | max(0, dias360) |
 | `interes_moratorio(deuda_vencida, tem_mora, dias) -> Decimal` | DV × ((1+TEMm)^(dias/30) − 1) |
+| `interes_compensatorio_mora(deuda_vencida, tem, dias) -> Decimal` | DV × ((1+TEM)^(dias/30) − 1): el compensatorio que sigue corriendo en la mora (t9) |
 | `calcular_tcea(flujos) -> Decimal` | `flujos` = [(fecha, monto)]; el primero es −importe |
 
 ## Reglas
@@ -42,7 +43,7 @@ Tasa 3 % efectiva mensual, mora 5 % efectiva mensual, corte 20 a las 23:59, pago
 | B | S/ 350, compra 10/10/2026, 4 cuotas | dg 16, Cg 355.56, R 95.66; 26/11/2026 a 26/02/2027; última 95.65; TCEA 0.4258795 |
 | C (después del corte) | S/ 350, compra 22/10/2026, 4 cuotas | FC 20/11, FP 26/11, dg 34, Cg 361.92, R 97.37; primera 26/12; última 97.36 |
 | D (pago único) | S/ 200, compra 05/10/2026 | FP 26/10, 21 días, interés 4.18, total 204.18 |
-| E (mora) | Deuda 95.66 con FP 26/11, paga 30/11/2026 | 4 días, mora 0.62, total 96.28 |
+| E (mora) | Deuda 95.66 con FP 26/11, paga 30/11/2026 | 4 días, mora 0.62 (95.66 + 0.62 = 96.28). Con el compensatorio de los días de mora (0.38), el total a pagar es 96.66: ver [06](06-corte-pagos.md) |
 | F (nominal) | TNA 36 %, periodo 360, capitalización 30 | TEM 0.0300000 |
 
 Cronograma del caso B:

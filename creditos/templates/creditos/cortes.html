@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load formato %}
+{% block titulo %}Corte y pagos{% endblock %}
+{% block contenido %}
+<h1 class="h3 fw-bold">Corte y pagos</h1>
+<p class="text-secondary">En la fecha de corte se genera el estado de cuenta de cada cliente con lo que debe pagar en la fecha de pago. Si no paga a tiempo, pasa a mora.</p>
+
+<section class="card shadow-sm mb-4" aria-labelledby="titulo-proceso">
+  <div class="card-body">
+    <h2 class="h6" id="titulo-proceso">Proceso diario</h2>
+    <form method="post" class="row g-3 align-items-start" novalidate>
+      {% csrf_token %}
+      <div class="col-md-5">{% include "creditos/_campo.html" with campo=form.fecha %}</div>
+      <div class="col-md-4 pt-md-4"><button type="submit" class="btn btn-principal mt-md-1">Ejecutar proceso diario</button></div>
+    </form>
+    <p class="form-text mb-0">Hace lo mismo que el comando <code>python manage.py proceso_diario --fecha AAAA-MM-DD</code>, pero solo para tu tienda. Puedes repetirlo: no duplica nada.</p>
+  </div>
+</section>
+
+<div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+  <h2 class="h5 mb-0">Estados de cuenta</h2>
+  <nav aria-label="Filtrar por estado" class="d-flex gap-1 flex-wrap">
+    <a class="btn btn-sm {% if not filtro %}btn-secondary{% else %}btn-outline-secondary{% endif %}" href="{% url 'creditos:cortes' %}">Todos</a>
+    {% for valor, etiqueta in opciones %}
+      <a class="btn btn-sm {% if filtro == valor %}btn-secondary{% else %}btn-outline-secondary{% endif %}" href="?estado={{ valor }}">{{ etiqueta }}</a>
+    {% endfor %}
+  </nav>
+</div>
+{% if estados %}
+<div class="table-responsive">
+  <table class="table table-sm align-middle bg-white tabla-cifras">
+    <thead><tr><th>Cliente</th><th>Fecha de corte</th><th>Fecha de pago</th><th class="num">Capital</th><th class="num">Interés</th><th class="num">Total a pagar</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    {% for e in estados %}
+      <tr>
+        <td>{{ e.cliente.apellidos }}, {{ e.cliente.nombres }}</td>
+        <td>{{ e.fecha_corte|date:"d/m/Y" }}</td>
+        <td>{{ e.fecha_pago|date:"d/m/Y" }}</td>
+        <td class="num">{{ e.total_capital|soles }}</td>
+        <td class="num">{{ e.total_interes|soles }}</td>
+        <td class="num fw-semibold">{{ e.total_a_pagar|soles }}</td>
+        <td>{% include "creditos/_estado_cuenta_badge.html" with estado=e.estado etiqueta=e.get_estado_display %}</td>
+        <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'creditos:estado_cuenta' e.pk %}">{% if e.estado == "PAGADO" %}Ver{% else %}Ver y pagar{% endif %}</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="text-secondary">No hay estados de cuenta{% if filtro %} con ese estado{% endif %}. Se generan al ejecutar el proceso diario en la fecha de corte.</p>
+{% endif %}
+{% endblock %}

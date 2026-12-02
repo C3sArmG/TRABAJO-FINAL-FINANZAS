@@ -10,6 +10,7 @@ from django.views.decorators.http import require_POST
 
 from auditoria.models import Auditoria
 from auditoria.servicios import instantanea, registrar
+from creditos.corte import Situacion, situacion_cliente
 from creditos.models import Compra
 from creditos.servicios import resumen_de_credito
 from cuentas.models import Usuario
@@ -23,6 +24,11 @@ CAMPOS_CLIENTE = ["tienda", "usuario", "dni", "nombres", "apellidos", "direccion
 CAMPOS_CONDICION = ["cliente", "moneda"] + CondicionForm.Meta.fields + ["vigente_desde", "vigente_hasta"]
 
 
+def _situacion(cliente):
+    codigo = situacion_cliente(cliente)
+    return {"codigo": codigo, "etiqueta": Situacion.ETIQUETAS[codigo]}
+
+
 def _clientes(request):
     return de_la_tienda(Cliente.objects.all(), request)
 
@@ -31,7 +37,7 @@ def _clientes(request):
 def clientes(request):
     hoy = timezone.localdate()
     filas = [
-        (cliente, resumen_de_credito(cliente, hoy))
+        (cliente, resumen_de_credito(cliente, hoy), _situacion(cliente))
         for cliente in _clientes(request).order_by("estado", "apellidos", "nombres")
     ]
     return render(request, "clientes/clientes.html", {"filas": filas})
@@ -96,6 +102,8 @@ def detalle_cliente(request, pk):
         "historial": cliente.condiciones.order_by("-vigente_desde", "-id"),
         "credito": resumen_de_credito(cliente, hoy),
         "compras": cliente.compras.order_by("-fecha_hora_compra")[:20],
+        "situacion": _situacion(cliente),
+        "estados": cliente.estados_cuenta.order_by("-fecha_corte")[:12],
     })
 
 

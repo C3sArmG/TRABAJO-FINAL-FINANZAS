@@ -225,6 +225,11 @@ class Pago(models.Model):
     dias_mora = models.PositiveSmallIntegerField(default=0)
     deuda_vencida = models.DecimalField(max_digits=10, decimal_places=2)
     interes_moratorio = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    interes_compensatorio_mora = models.DecimalField(
+        "interés compensatorio por los días de mora",
+        max_digits=10, decimal_places=2, default=0,
+        help_text="El compensatorio sigue corriendo durante el atraso, junto con el moratorio.",
+    )
     a_mora = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     a_interes = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     a_capital = models.DecimalField(max_digits=10, decimal_places=2, default=0)

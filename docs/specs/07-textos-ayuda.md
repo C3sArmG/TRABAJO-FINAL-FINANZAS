@@ -101,6 +101,16 @@ La vista previa muestra la TCEA con su ayuda y, con cuotas, la fila de gracia co
 | Monto | Debe ser el total exacto; no se aceptan pagos parciales. |
 | Medio de pago | Efectivo, Yape/Plin o transferencia. |
 
+## Corte y pagos (t9)
+
+| Dónde | Texto |
+|---|---|
+| Fecha a procesar | Genera los estados de cuenta si es día de corte y pasa a mora lo vencido. No puede ser futura. |
+| Bajo el botón del proceso diario | Hace lo mismo que el comando `python manage.py proceso_diario --fecha AAAA-MM-DD`, pero solo para tu tienda. Puedes repetirlo: no duplica nada. |
+| Bajo el formulario de pago | Se imputa en este orden: 1.º mora, 2.º interés compensatorio, 3.º capital. Durante la mora el interés compensatorio sigue corriendo, además del moratorio. |
+| Rechazo por pago parcial | El pago debe ser el total: S/ X. No se aceptan pagos parciales. |
+| Rechazo por fecha anterior | La fecha de pago no puede ser anterior a las compras incluidas (dd/mm/aaaa). |
+
 ## Terminado cuando
 
 - [x] El responsable de t4 revisó y ajustó los textos.

@@ -12,9 +12,9 @@
 {% if filas %}
 <div class="table-responsive">
   <table class="table table-sm align-middle bg-white tabla-cifras">
-    <thead><tr><th>DNI</th><th>Cliente</th><th>Teléfono</th><th class="num">Límite</th><th class="num">Saldo deudor</th><th class="num">Disponible</th><th>Estado</th><th></th></tr></thead>
+    <thead><tr><th>DNI</th><th>Cliente</th><th>Teléfono</th><th class="num">Límite</th><th class="num">Saldo deudor</th><th class="num">Disponible</th><th>Situación</th><th>Estado</th><th></th></tr></thead>
     <tbody>
-    {% for cliente, credito in filas %}
+    {% for cliente, credito, situacion in filas %}
       <tr>
         <td>{{ cliente.dni }}</td>
         <td>{{ cliente.apellidos }}, {{ cliente.nombres }}</td>
@@ -24,6 +24,7 @@
         {% else %}
           <td class="num" colspan="3">Sin condiciones vigentes</td>
         {% endif %}
+        <td>{% include "clientes/_situacion.html" %}</td>
         <td>{% if cliente.estado == "ACTIVO" %}<span class="badge text-bg-success">Activo</span>{% else %}<span class="badge text-bg-secondary">Baja</span>{% endif %}</td>
         <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'clientes:detalle_cliente' cliente.pk %}">Ver</a></td>
       </tr>
