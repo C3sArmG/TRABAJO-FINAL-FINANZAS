@@ -13,8 +13,8 @@
 
 ## Base de datos e instalación (t15)
 
-- Script SQL probado en una base limpia.
-- `README.md`: requisitos, instalación, variables de entorno, migraciones, primer usuario, datos de prueba y `proceso_diario`.
+- Script SQL probado en una base limpia: [`bd/esquema.sql`](../../bd/esquema.sql), generado con `bd/generar_esquema.sh`. Se carga con `psql -v ON_ERROR_STOP=1` sin errores y después `migrate --check` no encuentra nada pendiente.
+- `README.md`: requisitos, instalación, variables de entorno, migraciones o script SQL, primer usuario, datos de prueba (`cargar_demo`) y `proceso_diario`.
 
 ## Entrega
 
