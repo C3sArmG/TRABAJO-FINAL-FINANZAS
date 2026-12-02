@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load formato %}
+{% block titulo %}Productos{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-0">Productos</h1>
+    <p class="text-secondary mb-0">Lo que tu tienda vende al contado o al fiado. Un producto dado de baja no se puede vender.</p>
+  </div>
+  <a class="btn btn-principal" href="{% url 'catalogo:nuevo_producto' %}">Nuevo producto</a>
+</div>
+{% if productos %}
+<div class="table-responsive">
+  <table class="table table-sm align-middle bg-white tabla-cifras">
+    <thead><tr><th></th><th>Código</th><th>Descripción</th><th>Unidad</th><th class="num">Contado</th><th class="num">Lista (crédito)</th><th>Modalidad</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
+    <tbody>
+    {% for p in productos %}
+      <tr>
+        <td>{% if p.imagen %}<img src="{{ p.imagen.url }}" alt="" width="40" height="40" class="rounded object-fit-cover">{% endif %}</td>
+        <td>{{ p.codigo_producto }}</td>
+        <td class="text-wrap">{{ p.descripcion }}{% if p.marca %} <span class="text-secondary small">· {{ p.marca }}</span>{% endif %}</td>
+        <td>{{ p.get_unidad_medida_display }}</td>
+        <td class="num">{{ p.precio_contado|soles }}</td>
+        <td class="num">{{ p.precio_lista|soles }}</td>
+        <td>{{ p.get_modalidad_venta_display }}</td>
+        <td>{% if p.estado == "ACTIVO" %}<span class="badge text-bg-success">Activo</span>{% else %}<span class="badge text-bg-secondary">Baja</span>{% endif %}</td>
+        <td class="text-end">
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'catalogo:editar_producto' p.pk %}">Editar</a>
+          {% if p.estado == "ACTIVO" %}
+            <form method="post" action="{% url 'catalogo:baja_producto' p.pk %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger">Dar de baja</button></form>
+          {% else %}
+            <form method="post" action="{% url 'catalogo:reactivar_producto' p.pk %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-success">Reactivar</button></form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="text-secondary">Aún no hay productos. Registra el primero con «Nuevo producto».</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load formato %}
+{% block titulo %}{{ cliente.nombre_completo }}{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-0">{{ cliente.nombre_completo }}</h1>
+    <p class="text-secondary mb-0">DNI {{ cliente.dni }} ·
+      {% if cliente.estado == "ACTIVO" %}<span class="badge text-bg-success">Activo</span>{% else %}<span class="badge text-bg-secondary">Baja</span>{% endif %}
+      {% if cliente.usuario %} · Acceso: {{ cliente.usuario.username }}{% endif %}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary" href="{% url 'clientes:editar_cliente' cliente.pk %}">Editar datos</a>
+    <a class="btn btn-outline-primary" href="{% url 'clientes:condiciones_cliente' cliente.pk %}">Cambiar condiciones</a>
+    {% if cliente.estado == "ACTIVO" %}
+      <form method="post" action="{% url 'clientes:baja_cliente' cliente.pk %}">{% csrf_token %}<button type="submit" class="btn btn-outline-danger">Dar de baja</button></form>
+    {% else %}
+      <form method="post" action="{% url 'clientes:reactivar_cliente' cliente.pk %}">{% csrf_token %}<button type="submit" class="btn btn-outline-success">Reactivar</button></form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <section class="card shadow-sm h-100"><div class="card-header fw-semibold">Datos</div><div class="card-body">
+      <dl class="row mb-0">
+        <dt class="col-sm-4">Dirección</dt><dd class="col-sm-8">{{ cliente.direccion }}</dd>
+        <dt class="col-sm-4">Teléfono</dt><dd class="col-sm-8">{{ cliente.telefono }}</dd>
+      </dl>
+    </div></section>
+  </div>
+  <div class="col-md-6">
+    <section class="card shadow-sm h-100"><div class="card-header fw-semibold">Crédito de hoy</div><div class="card-body">
+      {% if credito %}
+      <dl class="row mb-0 tabla-cifras">
+        <dt class="col-sm-6">Límite de crédito</dt><dd class="col-sm-6 num">{{ credito.limite|soles }}</dd>
+        <dt class="col-sm-6">Saldo deudor</dt><dd class="col-sm-6 num">{{ credito.saldo_deudor|soles }}</dd>
+        <dt class="col-sm-6">Disponible</dt><dd class="col-sm-6 num fw-bold">{{ credito.disponible|soles }}</dd>
+      </dl>
+      {% else %}<p class="mb-0 text-secondary">Sin condiciones vigentes hoy.</p>{% endif %}
+    </div></section>
+  </div>
+</div>
+
+<section class="card shadow-sm mb-4"><div class="card-header fw-semibold">Condiciones de crédito</div><div class="card-body">
+  {% if vigente %}
+  <dl class="row mb-3">
+    <dt class="col-sm-4">Moneda</dt><dd class="col-sm-8">{{ vigente.get_moneda_display }}</dd>
+    <dt class="col-sm-4">Tasa compensatoria</dt><dd class="col-sm-8">{{ vigente.valor_tasa_c|porcentaje_guardado }} {{ vigente.get_tipo_tasa_c_display|lower }} · periodo {{ vigente.get_periodo_c_display|lower }}{% if vigente.capitalizacion_c %} · capitalización {{ vigente.get_capitalizacion_c_display|lower }}{% endif %}</dd>
+    <dt class="col-sm-4">Tasa moratoria</dt><dd class="col-sm-8">{{ vigente.valor_tasa_m|porcentaje_guardado }} {{ vigente.get_tipo_tasa_m_display|lower }} · periodo {{ vigente.get_periodo_m_display|lower }}{% if vigente.capitalizacion_m %} · capitalización {{ vigente.get_capitalizacion_m_display|lower }}{% endif %}</dd>
+    <dt class="col-sm-4">Máximo de cuotas</dt><dd class="col-sm-8">{{ vigente.max_cuotas }}</dd>
+    <dt class="col-sm-4">Corte y pago</dt><dd class="col-sm-8">Corte el día {{ vigente.dia_corte }} a las {{ vigente.hora_corte|time:"H:i" }} · pago el día {{ vigente.dia_pago }}</dd>
+  </dl>
+  {% endif %}
+  <h2 class="h6">Historial</h2>
+  <div class="table-responsive"><table class="table table-sm tabla-cifras mb-0">
+    <thead><tr><th>Vigente desde</th><th>Hasta</th><th class="num">Tasa comp.</th><th class="num">Tasa mora</th><th class="num">Límite</th><th class="num">Cuotas máx.</th></tr></thead>
+    <tbody>{% for c in historial %}<tr><td>{{ c.vigente_desde|date:"d/m/Y" }}</td><td>{{ c.vigente_hasta|date:"d/m/Y"|default:"—" }}</td><td class="num">{{ c.valor_tasa_c|porcentaje_guardado }}</td><td class="num">{{ c.valor_tasa_m|porcentaje_guardado }}</td><td class="num">{{ c.limite_credito|soles }}</td><td class="num">{{ c.max_cuotas }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div></section>
+
+<section class="card shadow-sm"><div class="card-header fw-semibold">Últimas compras</div><div class="card-body">
+  {% if compras %}
+  <div class="table-responsive"><table class="table table-sm tabla-cifras mb-0">
+    <thead><tr><th>N.º</th><th>Fecha</th><th>Modalidad</th><th class="num">Importe</th><th>Estado</th><th></th></tr></thead>
+    <tbody>{% for c in compras %}<tr><td>{{ c.pk }}</td><td>{{ c.fecha_hora_compra|date:"d/m/Y H:i" }}</td><td>{{ c.get_modalidad_pago_display }}{% if c.n_cuotas %} ({{ c.n_cuotas }}){% endif %}</td><td class="num">{{ c.importe|soles }}</td><td>{{ c.get_estado_display }}</td><td><a href="{% url 'creditos:resumen_compra' c.pk %}">Hoja resumen</a></td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="mb-0 text-secondary">Aún no tiene compras.</p>{% endif %}
+</div></section>
+<p class="mt-3"><a href="{% url 'clientes:clientes' %}">← Volver a clientes</a></p>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titulo %}Tiendas{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-0">Tiendas</h1>
+    <p class="text-secondary mb-0">Negocios afiliados y su administrador. Una tienda dada de baja no puede ingresar al sistema.</p>
+  </div>
+  <a class="btn btn-principal" href="{% url 'cuentas:nueva_tienda' %}">Nueva tienda</a>
+</div>
+{% if tiendas %}
+<div class="table-responsive">
+  <table class="table table-sm align-middle bg-white">
+    <thead><tr><th>RUC</th><th>Nombre comercial</th><th>Giro</th><th>Dirección</th><th>Administrador</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
+    <tbody>
+    {% for tienda in tiendas %}
+      <tr>
+        <td>{{ tienda.ruc }}</td>
+        <td>{{ tienda.nombre_comercial }}</td>
+        <td>{{ tienda.get_giro_display }}</td>
+        <td>{{ tienda.direccion }}</td>
+        <td>{% for u in tienda.usuarios.all %}{% if u.rol == "ADMIN_NEGOCIO" %}{{ u.username }} {% endif %}{% endfor %}</td>
+        <td>{% if tienda.esta_activa %}<span class="badge text-bg-success">Activa</span>{% else %}<span class="badge text-bg-secondary">Baja</span>{% endif %}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'cuentas:editar_tienda' tienda.pk %}">Editar</a>
+          {% if tienda.esta_activa %}
+            <form method="post" action="{% url 'cuentas:baja_tienda' tienda.pk %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger">Dar de baja</button></form>
+          {% else %}
+            <form method="post" action="{% url 'cuentas:reactivar_tienda' tienda.pk %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-success">Reactivar</button></form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="text-secondary">Aún no hay tiendas registradas.</p>
+{% endif %}
+{% endblock %}
