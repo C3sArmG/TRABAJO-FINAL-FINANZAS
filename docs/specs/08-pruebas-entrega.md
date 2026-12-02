@@ -7,9 +7,10 @@
 
 ## Hosting (t13)
 
-- Render con PostgreSQL. `SECRET_KEY`, `DATABASE_URL` y `DEBUG=False` como variables de entorno, nunca en el repo.
-- El disco de Render no es permanente por defecto: las imágenes subidas se pierden al volver a desplegar. Decidir dónde guardarlas.
-- Revisar los límites del plan gratuito para que la URL y la base sigan activas el día de la exposición.
+- Render con PostgreSQL. `SECRET_KEY`, `DATABASE_URL` y `DEBUG=False` como variables de entorno, nunca en el repo. **Hecho:** `render.yaml` + `build.sh`; pasos en el README.
+- El disco de Render no es permanente por defecto: las imágenes subidas se pierden al volver a desplegar. **Decisión:** Django las sirve desde `media/` y se acepta que se pierdan al redesplegar; los productos de la demo no tienen imagen.
+- Revisar los límites del plan gratuito para que la URL y la base sigan activas el día de la exposición. La base gratuita vence a los 30 días: crearla a menos de 30 días de la exposición.
+- Sin consola ni cron en el plan gratuito: el primer administrador lo crea `crear_admin_inicial` (variables `DJANGO_SUPERUSER_*`) y el proceso diario se ejecuta desde la pantalla Corte y pagos.
 
 ## Base de datos e instalación (t15)
 
