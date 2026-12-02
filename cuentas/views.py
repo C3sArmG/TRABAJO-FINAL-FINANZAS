@@ -57,7 +57,12 @@ def panel_negocio(request):
 
 @rol_requerido(Usuario.Rol.CLIENTE)
 def panel_cliente(request):
-    return render(request, "cuentas/panel_cliente.html", {"tienda": request.tienda})
+    """"Mi cuenta" del cliente (t10): solo sus propios datos."""
+    from creditos.views_cliente import contexto_mi_cuenta  # evita una importación circular
+
+    return render(
+        request, "cuentas/panel_cliente.html", {"tienda": request.tienda, **contexto_mi_cuenta(request)}
+    )
 
 
 # --- Tiendas (t7): solo el administrador del sistema -------------------------

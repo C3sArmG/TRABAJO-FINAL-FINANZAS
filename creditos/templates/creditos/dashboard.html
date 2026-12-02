@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load formato %}
+{% block titulo %}Dashboard{% endblock %}
+{% block contenido %}
+<h1 class="h3 fw-bold">Dashboard</h1>
+<p class="text-secondary">Resumen de los créditos de tu tienda al {{ t.fecha|date:"d/m/Y" }}. Las cifras salen de lo registrado; la mora se calcula a hoy.</p>
+
+<div class="row g-3 mb-4" id="indicadores">
+  <div class="col-sm-6 col-lg-3"><div class="tarjeta-opcion h-100">
+    <div class="etiqueta">Créditos activos</div>
+    <div class="h3 fw-bold mb-0">{{ t.creditos_activos }}</div>
+    <div class="form-text">Compras con algo por pagar, de {{ t.clientes_con_deuda }} cliente{{ t.clientes_con_deuda|pluralize }}.</div>
+  </div></div>
+  <div class="col-sm-6 col-lg-3"><div class="tarjeta-opcion h-100">
+    <div class="etiqueta">Total por cobrar</div>
+    <div class="h3 fw-bold mb-0">{{ t.total_por_cobrar|soles }}</div>
+    <div class="form-text">Cuotas sin pagar y pagos únicos pendientes, con su interés. Sin mora.</div>
+  </div></div>
+  <div class="col-sm-6 col-lg-3"><div class="tarjeta-opcion h-100">
+    <div class="etiqueta">Capital por cobrar</div>
+    <div class="h3 fw-bold mb-0">{{ t.capital_por_cobrar|soles }}</div>
+    <div class="form-text">Suma de los saldos deudores: lo que ocupa el límite de crédito de tus clientes.</div>
+  </div></div>
+  <div class="col-sm-6 col-lg-3"><div class="tarjeta-opcion h-100">
+    <div class="etiqueta">Clientes en mora</div>
+    <div class="h3 fw-bold mb-0 {% if t.clientes_en_mora %}text-danger{% endif %}">{{ t.clientes_en_mora|length }}</div>
+    <div class="form-text">Con algún estado de cuenta vencido sin pagar. No pueden comprar hasta ponerse al día.</div>
+  </div></div>
+</div>
+
+<section class="card shadow-sm mb-4" aria-labelledby="titulo-situacion">
+  <div class="card-header fw-semibold" id="titulo-situacion">Situación de tus clientes</div>
+  <div class="card-body">
+    <div class="d-flex flex-wrap gap-3">
+      {% for codigo, datos in t.situaciones.items %}
+        <div><span class="badge {% if codigo == 'EN_MORA' %}text-bg-danger{% elif codigo == 'POR_VENCER' %}text-bg-warning{% elif codigo == 'CANCELADO' %}text-bg-info{% else %}text-bg-success{% endif %}">{{ datos.0 }}</span> <strong>{{ datos.1 }}</strong></div>
+      {% endfor %}
+    </div>
+    <p class="form-text mb-0 mt-2">En mora: tiene un estado de cuenta vencido. Por vencer: tiene un estado de cuenta por pagar. Cancelado: ya pagó todo lo que compró. Al día: cualquier otro caso.</p>
+  </div>
+</section>
+
+<section class="card shadow-sm mb-4" aria-labelledby="titulo-mora">
+  <div class="card-header fw-semibold" id="titulo-mora">Clientes en mora</div>
+  <div class="card-body">
+    {% if t.clientes_en_mora %}
+    <div class="table-responsive"><table class="table table-sm tabla-cifras mb-0">
+      <thead><tr><th>Cliente</th><th>Teléfono</th><th class="num">Días de atraso</th><th class="num">Debe hoy</th><th></th></tr></thead>
+      <tbody>{% for m in t.clientes_en_mora %}<tr><td>{{ m.cliente.apellidos }}, {{ m.cliente.nombres }}</td><td>{{ m.cliente.telefono }}</td><td class="num">{{ m.dias_mora }}</td><td class="num fw-semibold">{{ m.deuda_a_hoy|soles }}</td><td class="text-end"><a href="{% url 'clientes:detalle_cliente' m.cliente.pk %}">Ver</a></td></tr>{% endfor %}</tbody>
+    </table></div>
+    <p class="form-text mb-0">«Debe hoy» incluye la deuda vencida, los intereses por mora y el interés compensatorio de los días de atraso.</p>
+    {% else %}<p class="mb-0 text-secondary">Ningún cliente está en mora.</p>{% endif %}
+  </div>
+</section>
+
+<section class="card shadow-sm" aria-labelledby="titulo-proximos">
+  <div class="card-header fw-semibold" id="titulo-proximos">Próximos vencimientos ({{ dias_proximos }} días)</div>
+  <div class="card-body">
+    {% if t.proximos %}
+    <div class="table-responsive"><table class="table table-sm tabla-cifras mb-0">
+      <thead><tr><th>Vence</th><th>Cliente</th><th>Compra</th><th>Detalle</th><th class="num">Monto</th></tr></thead>
+      <tbody>{% for v in t.proximos %}<tr><td>{{ v.fecha|date:"d/m/Y" }}</td><td>{{ v.cliente.apellidos }}, {{ v.cliente.nombres }}</td><td><a href="{% url 'creditos:resumen_compra' v.compra.pk %}">N.º {{ v.compra.pk }}</a></td><td>{{ v.detalle }}</td><td class="num">{{ v.monto|soles }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <p class="form-text mb-0">Cuotas y pagos únicos sin pagar que vencen de hoy a {{ dias_proximos }} días.</p>
+    {% else %}<p class="mb-0 text-secondary">No hay vencimientos en los próximos {{ dias_proximos }} días.</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -73,8 +73,13 @@
 </section>
 
 <div class="d-flex gap-2">
-  <a class="btn btn-principal" href="{% url 'creditos:nueva_compra' %}">Registrar otra compra</a>
-  <a class="btn btn-outline-primary" href="{% url 'cuentas:panel_negocio' %}">Volver al panel</a>
+  {% if para_cliente %}
+    <a class="btn btn-outline-primary" href="{% url 'cuentas:panel_cliente' %}">Volver a mi cuenta</a>
+  {% else %}
+    <a class="btn btn-principal" href="{% url 'creditos:nueva_compra' %}">Registrar otra compra</a>
+    <a class="btn btn-outline-primary" href="{% url 'clientes:detalle_cliente' compra.cliente_id %}">Ver cliente</a>
+    <a class="btn btn-outline-primary" href="{% url 'cuentas:panel_negocio' %}">Volver al panel</a>
+  {% endif %}
 </div>
 {% endwith %}
 {% endblock %}

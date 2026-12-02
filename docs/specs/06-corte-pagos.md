@@ -55,7 +55,7 @@ Reglas:
   - Solo puede pagar un usuario de la tienda del cliente.
 - **Pantalla del pago.** "Calcular a esa fecha" muestra la deuda vencida, los "Intereses por mora" como ítem separado, el interés compensatorio de los días de mora y el total, y propone ese monto. "Registrar pago" guarda.
 - **Auditoría.** Tablas `estado_cuenta` (INSERT al generarlo; UPDATE al pasar a mora y al pagarse) y `pago` (INSERT).
-- **Situación del cliente.** Se muestra en la lista y en la ficha de clientes (t7). CANCELADO exige haber comprado alguna vez y tener saldo deudor 0.
+- **Situación del cliente.** Se muestra en la lista y en la ficha de clientes (t7), en "Mi cuenta" y en el dashboard (t10). CANCELADO exige haber comprado alguna vez y tener saldo deudor 0. Un estado POR_VENCER cuya fecha de pago ya pasó cuenta como EN_MORA aunque el proceso diario no lo haya marcado todavía (`estados_vencidos`): es el mismo criterio con el que t8 bloquea las compras.
 - **Compensatorio durante la mora (decidido).** Se sigue el material del curso: en la mora se cobran el moratorio y el compensatorio. **Norma del curso.**
 
 ## Terminado cuando

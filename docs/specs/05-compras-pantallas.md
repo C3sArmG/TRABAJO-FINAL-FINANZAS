@@ -34,9 +34,9 @@ Antes de confirmar se muestra una vista previa con el cronograma o el interés, 
 |---|---|---|
 | Nueva compra | Cliente, productos, modalidad, cuotas, fecha, vista previa, disponible | ADMIN_NEGOCIO |
 | Hoja resumen | Solo lectura, con lo guardado: cliente, compra, productos, importe (en soles), modalidad, TEM y TEA equivalente, tasa moratoria, fechas de corte y pago, cronograma con fila de gracia, intereses totales, total a pagar y TCEA. `compras/<id>/resumen/` | ADMIN_NEGOCIO |
-| Cronograma | N.º, vence, saldo inicial, interés, amortización, cuota, saldo final, estado; total de intereses y TCEA | ADMIN_NEGOCIO, CLIENTE (la suya) |
-| Estado de cuenta | Compras, cuotas, total a pagar, mora si hay, crédito disponible, situación | ADMIN_NEGOCIO, CLIENTE (la suya) |
-| Dashboard | Créditos activos, total por cobrar, clientes en mora, próximos vencimientos | ADMIN_NEGOCIO |
+| Cronograma | N.º, vence, saldo inicial, interés, amortización, cuota, saldo final, estado; total de intereses y TCEA. Es la hoja resumen: `compras/<id>/resumen/` (negocio) y `mi-cuenta/compras/<id>/` (cliente) | ADMIN_NEGOCIO, CLIENTE (la suya) |
+| Estado de cuenta | Compras, cuotas, total a pagar, mora si hay, crédito disponible, situación. Negocio: ficha del cliente y `estados-cuenta/<id>/` (con el pago, t9). Cliente: "Mi cuenta" (`cliente/`) y `mi-cuenta/estados-cuenta/<id>/`, con lo que debe hoy y sin pago | ADMIN_NEGOCIO, CLIENTE (la suya) |
+| Dashboard | Créditos activos, total por cobrar, capital por cobrar, clientes en mora (con lo que deben hoy), próximos vencimientos (30 días) y situación de los clientes. `dashboard/` | ADMIN_NEGOCIO |
 
 El sistema se enfoca en el punto de vista del comercio. Los colores y la disposición siguen el diseño de Figma; las cifras salen siempre del cálculo.
 
@@ -46,7 +46,8 @@ Cada campo lleva su ayuda de [07](07-textos-ayuda.md).
 
 - [x] Los casos A, B, C y D de [02](02-calculo.md) se reproducen desde la pantalla (`CasosDeLaSpecDesdeLaPantalla` en `creditos/tests/test_compras.py`).
 - [x] Una compra sobre el límite se rechaza (`LimiteDeCredito.test_sobre_el_limite_se_rechaza_con_el_mensaje_exacto`, en `test_compras.py`).
-- [ ] Un cliente solo ve lo suyo (t10: las pantallas del cliente). t8 solo limita por tienda: un cliente, producto o compra de otra tienda no se ofrece ni se abre (404).
+- [x] Un cliente solo ve lo suyo: sus pantallas filtran por el cliente ligado a su usuario, y lo de otro cliente (aunque sea de su tienda) responde 404; las pantallas del negocio le responden 403 (`ElClienteSoloVeLoSuyo` en `creditos/tests/test_tablero.py`).
+- [x] El dashboard muestra créditos activos, total por cobrar, clientes en mora y próximos vencimientos de la propia tienda (`Tablero` en `test_tablero.py`).
 - [x] Un cliente con crédito que no es en soles no puede comprar (`SoloSolesTests` en `creditos/tests/test_compras.py` y `SoloSoles` en `creditos/tests/test_pantallas.py`).
 - [x] La hoja resumen reproduce los casos B y D con la fila de gracia (`HojaResumen.test_caso_b_cronograma_con_la_fila_visual_de_gracia_y_las_cuatro_cuotas` y `test_caso_d_pago_unico_sin_fila_de_gracia`, en `creditos/tests/test_pantallas.py`).
 
@@ -127,6 +128,20 @@ Fuente: el material no lo define. **Recomendación adoptada.**
 ### 10. Admin de Django
 
 - Las compras son de solo lectura en el admin (`CompraAdmin` y sus inlines de detalle y cuotas no permiten agregar, cambiar ni borrar; solo se pueden ver): una compra creada o modificada ahí se saltaría el límite, la deuda vencida, la vista previa y la auditoría. Las compras se registran y modifican solo por los servicios, que calculan y auditan (t9 cambiará los estados con su propio servicio). La lista y el detalle de una compra siguen disponibles.
+
+Fuente: el material no lo define. **Recomendación adoptada.**
+
+### 11. Pantallas de t10
+
+- **Cronograma = hoja resumen.** Se reutiliza la hoja resumen de t8, que ya trae el cronograma con la fila de gracia, el estado de cada cuota, el total de intereses y la TCEA. El cliente la ve en solo lectura y sin las acciones del negocio.
+- **Cuenta del cliente.** El panel del rol CLIENTE muestra su situación, su límite, su saldo deudor y su crédito disponible, sus estados de cuenta (con "a pagar hoy", que incluye la mora si ya venció) y sus compras con enlace al cronograma. Su estado de cuenta muestra lo que debe hoy, pero no permite pagar: el pago lo registra la bodega.
+- **Dashboard** (`creditos/tablero.py`):
+  - *Créditos activos* = compras PENDIENTE.
+  - *Total por cobrar* = cuotas no pagadas (cuota completa) + pagos únicos pendientes (importe + interés), sin mora.
+  - *Capital por cobrar* = suma de los saldos deudores.
+  - *Clientes en mora* = con algún estado de cuenta EN_MORA, con lo que deben hoy (`calcular_deuda`).
+  - *Próximos vencimientos* = cuotas y pagos únicos sin pagar que vencen de hoy a 30 días.
+- Cada cifra lleva su ayuda ([07](07-textos-ayuda.md)).
 
 Fuente: el material no lo define. **Recomendación adoptada.**
 

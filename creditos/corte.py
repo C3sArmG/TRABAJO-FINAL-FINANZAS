@@ -14,7 +14,7 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import Max, Q
 from django.utils import timezone
 
 from auditoria.models import Auditoria
@@ -366,12 +366,22 @@ def _datos_pago(pago):
 
 # --- Situación del cliente ---------------------------------------------------
 
-def situacion_cliente(cliente):
-    """EN_MORA, POR_VENCER, CANCELADO o AL_DIA, en ese orden (spec 06)."""
-    estados = set(cliente.estados_cuenta.values_list("estado", flat=True))
-    if EstadoCuenta.Estado.EN_MORA in estados:
+def estados_vencidos(qs, hoy):
+    """Estados de cuenta en mora a la fecha `hoy`: los EN_MORA y también los POR_VENCER
+    cuya fecha de pago ya pasó (vencidos aunque el proceso diario aún no los marcó).
+    Es el mismo criterio con el que t8 bloquea las compras (`deuda_vencida`)."""
+    return qs.filter(
+        Q(estado=EstadoCuenta.Estado.EN_MORA)
+        | Q(estado=EstadoCuenta.Estado.POR_VENCER, fecha_pago__lt=hoy)
+    )
+
+
+def situacion_cliente(cliente, hoy=None):
+    """EN_MORA, POR_VENCER, CANCELADO o AL_DIA, en ese orden (spec 06), a la fecha `hoy`."""
+    hoy = hoy or timezone.localdate()
+    if estados_vencidos(cliente.estados_cuenta.all(), hoy).exists():
         return Situacion.EN_MORA
-    if EstadoCuenta.Estado.POR_VENCER in estados:
+    if cliente.estados_cuenta.filter(estado=EstadoCuenta.Estado.POR_VENCER).exists():
         return Situacion.POR_VENCER
     if cliente.compras.exists() and saldo_deudor(cliente) == CERO:
         return Situacion.CANCELADO
