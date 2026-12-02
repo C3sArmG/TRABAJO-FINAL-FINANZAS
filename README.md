@@ -101,7 +101,10 @@ bd/generar_esquema.sh cuenta_corriente -h localhost -U postgres
 
 `createsuperuser` crea el **administrador del sistema**. Desde su pantalla se dan de alta las tiendas y sus administradores de negocio, y cada negocio registra a sus clientes. No hay autorregistro.
 
-Para la demostración hay datos de prueba ficticios: Bodega Magaly con cinco clientes y las compras de los casos A a E de la [spec 02](docs/specs/02-calculo.md), y Panadería Don Lucho como segunda tienda.
+Para la demostración hay datos de prueba ficticios en dos juegos ([resultados de las pruebas](docs/pruebas/resultados.md)):
+
+- **Juego 1, Bodega Magaly:** cinco clientes con TEM 3 % y las compras de los casos A a E de la [spec 02](docs/specs/02-calculo.md).
+- **Juego 2, Panadería Don Lucho:** cuatro clientes con tasa nominal (TNA 24 % capitalizable diariamente), mora TEA 60 %, corte el 15 y pago el 25. No trae compras: se registran desde las pantallas.
 
 ```bash
 python manage.py cargar_demo --clave <clave-de-prueba>
