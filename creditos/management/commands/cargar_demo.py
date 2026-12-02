@@ -55,6 +55,12 @@ class Command(BaseCommand):
             "--clave",
             help="Clave de todos los usuarios de prueba. Por defecto, la variable DEMO_CLAVE.",
         )
+        parser.add_argument(
+            "--si-no-existen",
+            action="store_true",
+            help="Si los datos ya están cargados, no hace nada en lugar de dar error "
+            "(para build.sh, que corre en cada despliegue).",
+        )
 
     def handle(self, *args, **opciones):
         clave = opciones["clave"] or os.environ.get("DEMO_CLAVE")
@@ -65,6 +71,9 @@ class Command(BaseCommand):
         except ValidationError as error:
             raise CommandError(" ".join(error.messages)) from None
         if Tienda.objects.filter(ruc=RUC_BODEGA).exists():
+            if opciones["si_no_existen"]:
+                self.stdout.write("Los datos de prueba ya estaban cargados: no se cambia nada.")
+                return
             raise CommandError("Los datos de prueba ya están cargados en esta base de datos.")
 
         with transaction.atomic():

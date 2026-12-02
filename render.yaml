@@ -1,0 +1,38 @@
+# Blueprint de Render (t13): servicio web Django + base PostgreSQL 16.
+# Las claves no van aquí: SECRET_KEY la genera Render y las demás se escriben en su panel.
+services:
+  - type: web
+    name: cuenta-corriente
+    runtime: python
+    plan: free
+    region: virginia
+    buildCommand: ./build.sh
+    startCommand: gunicorn config.wsgi:application
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.11
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cuenta-corriente-bd
+          property: connectionString
+      - key: WEB_CONCURRENCY
+        value: "2"
+      # Se escriben en el panel de Render al crear el Blueprint (no se suben al repo).
+      - key: DJANGO_SUPERUSER_USERNAME
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
+      - key: DEMO_CLAVE
+        sync: false
+
+databases:
+  - name: cuenta-corriente-bd
+    plan: free
+    region: virginia
+    databaseName: cuenta_corriente
+    user: cuenta_corriente
+    postgresMajorVersion: "16"

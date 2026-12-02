@@ -132,6 +132,34 @@ python manage.py proceso_diario --fecha 2026-11-20
 
 Se puede ejecutar varias veces sin duplicar nada. Un estado de cuenta ya generado se muestra "En mora" en cuanto vence, aunque el proceso no haya corrido ese día; lo que sí necesita el proceso es generar los estados de cuenta de cada corte.
 
+## Despliegue en Render
+
+El repositorio trae lo necesario para Render:
+
+| Archivo | Qué hace |
+|---|---|
+| [`render.yaml`](render.yaml) | Blueprint: un servicio web Python y una base PostgreSQL 16, en el plan gratuito |
+| [`build.sh`](build.sh) | En cada despliegue instala dependencias, junta los estáticos, aplica migraciones, crea el primer administrador y, si se pide, carga los datos de prueba |
+
+La aplicación arranca con `gunicorn config.wsgi:application`. WhiteNoise sirve los archivos estáticos.
+
+### Pasos
+
+1. En Render: **New → Blueprint** y elige este repositorio (rama `main`).
+2. Render lee `render.yaml` y pide tres valores. No se guardan en el repositorio:
+   - `DJANGO_SUPERUSER_USERNAME` y `DJANGO_SUPERUSER_PASSWORD`: el primer administrador del sistema. La clave debe tener al menos 8 caracteres, con letras y números.
+   - `DEMO_CLAVE`: clave de los usuarios de prueba. Déjala vacía si no quieres datos de prueba.
+3. **Apply**. Render crea la base, construye la aplicación y la publica en `https://<nombre>.onrender.com`.
+
+`SECRET_KEY` la genera Render, `DATABASE_URL` sale de la base creada y `DEBUG` queda en `False`.
+
+### Límites del plan gratuito
+
+- El servicio se apaga tras unos minutos sin visitas. La primera visita después tarda cerca de un minuto en responder.
+- La base de datos gratuita vence a los 30 días de creada. Revisa los límites vigentes en la página de precios de Render.
+- El disco no es permanente: las imágenes de productos subidas se pierden en cada despliegue. Los datos de la base no se pierden.
+- No hay consola ni tareas programadas: el proceso diario se ejecuta desde la pantalla **Corte y pagos**.
+
 ## Pruebas automáticas
 
 ```bash
@@ -146,7 +174,7 @@ DATABASE_URL=postgres://usuario:clave@localhost:5432/cuenta_corriente python man
 
 ## Estado
 
-Ya están el modelo de datos, el ingreso con roles y auditoría, el cálculo financiero (`creditos/calculo.py`), los CRUD de tiendas, productos y clientes (t7), las compras en soles con vista previa y hoja resumen (t8), el corte, los pagos y la mora (t9), el cronograma, el dashboard y la cuenta del cliente (t10), y el script SQL, los datos de prueba y esta guía de instalación (t15).
+Ya están el modelo de datos, el ingreso con roles y auditoría, el cálculo financiero (`creditos/calculo.py`), los CRUD de tiendas, productos y clientes (t7), las compras en soles con vista previa y hoja resumen (t8), el corte, los pagos y la mora (t9), el cronograma, el dashboard y la cuenta del cliente (t10), el script SQL, los datos de prueba y esta guía de instalación (t15), y la configuración para Render (t13).
 
 ## Cómo trabajar
 
