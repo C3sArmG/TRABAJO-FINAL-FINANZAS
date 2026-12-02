@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Sin acceso{% endblock %}
+{% block contenido %}
+<div class="text-center py-5">
+  <h1 class="display-6 fw-bold">No tienes acceso a esta página</h1>
+  <p class="text-secondary">Tu rol no permite ver esta sección.</p>
+  {% if user.is_authenticated %}
+    <a class="btn btn-principal" href="{% url 'cuentas:inicio' %}">Volver a mi panel</a>
+  {% else %}
+    <a class="btn btn-principal" href="{% url 'cuentas:login' %}">Iniciar sesión</a>
+  {% endif %}
+</div>
+{% endblock %}

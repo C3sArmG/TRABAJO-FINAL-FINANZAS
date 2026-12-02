@@ -30,9 +30,32 @@ Python, Django, PostgreSQL, Bootstrap, Render.
 | `templates/`, `static/` | Plantillas y archivos comunes |
 | `docs/specs/` | Especificaciones por tarea |
 
+## Cómo ejecutarlo
+
+Requiere Python 3.10 o superior.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+cp .env.example .env          # ajusta los valores si hace falta
+python manage.py migrate
+python manage.py createsuperuser   # primer administrador del sistema
+python manage.py runserver
+```
+
+Abre http://127.0.0.1:8000/. Sin `DATABASE_URL` usa SQLite; para PostgreSQL define `DATABASE_URL` en `.env` (ejemplo en `.env.example`).
+
+Pruebas automáticas:
+
+```bash
+python manage.py test
+```
+
 ## Estado
 
-En desarrollo. Están las especificaciones y la estructura de carpetas; el proyecto todavía no se puede ejecutar. Las instrucciones de instalación se agregarán aquí.
+En desarrollo. Ya están el modelo de datos completo, el ingreso con usuario y contraseña, los roles y la auditoría. Faltan el cálculo financiero, los CRUD, las compras, el corte y los pagos.
 
 ## Cómo trabajar
 

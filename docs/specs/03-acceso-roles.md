@@ -20,8 +20,20 @@ Se usa `django.contrib.auth` con el usuario propio de [01](01-modelo-datos.md).
 - Los permisos se validan en el servidor, no solo ocultando menús.
 - PROPUESTA: sin autorregistro; el admin del sistema crea tiendas y sus administradores, y cada administrador crea los accesos de sus clientes.
 
+## Herramientas listas para las demás tareas
+
+| Herramienta | Para qué |
+|---|---|
+| `@rol_requerido(Usuario.Rol.ADMIN_NEGOCIO, ...)` (`cuentas/permisos.py`) | Exige sesión y rol; si no, 403 |
+| `de_la_tienda(queryset, request, campo="tienda")` | Limita los datos a la tienda del usuario. Para una compra: `campo="cliente__tienda"` |
+| `request.tienda` | Tienda del usuario (la pone `TiendaMiddleware`); `None` para el administrador del sistema |
+| `get_object_or_404(de_la_tienda(...), pk=pk)` | Un registro de otra tienda responde 404 |
+| `auditoria.servicios.registrar(...)` | Deja la operación en la bitácora (ver [04](04-crud-auditoria.md)) |
+
+El primer administrador del sistema se crea con `python manage.py createsuperuser` (queda con rol ADMIN_SISTEMA y sin tienda).
+
 ## Terminado cuando
 
-- [ ] Cada rol entra y ve solo sus opciones.
-- [ ] Escribir la URL de otra tienda o de otro cliente responde 403 o 404.
-- [ ] Existe un comando para crear el primer administrador del sistema.
+- [x] Cada rol entra y ve solo sus opciones.
+- [ ] Escribir la URL de otra tienda o de otro cliente responde 403 o 404. El filtro `de_la_tienda` está probado; falta usarlo en las pantallas de t7 y t8.
+- [x] Existe un comando para crear el primer administrador del sistema.
