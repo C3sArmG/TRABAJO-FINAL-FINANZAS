@@ -85,7 +85,9 @@ class CasosDeLaSpecTests(SimpleTestCase):
         dias = dias_mora(date(2026, 11, 26), date(2026, 11, 30))
         mora = interes_moratorio(D("95.66"), TEM_MORA, dias)
         self.assertEqual((dias, mora), (4, D("0.62")))
-        self.assertEqual(D("95.66") + mora, D("96.28"))
+        # Material del curso: en la mora también corre el compensatorio (0.38).
+        compensatorio = interes_compensatorio_mora(D("95.66"), TEM, dias)
+        self.assertEqual(D("95.66") + mora + compensatorio, D("96.66"))
 
     def test_caso_e_compensatorio_durante_la_mora(self):
         # Material del curso: el compensatorio sigue corriendo en los días de atraso.
@@ -107,6 +109,13 @@ class BrochureDelInformeTests(SimpleTestCase):
                 *_, cr = compra_en_cuotas("350", datetime(2026, 10, 10, 12, 0), n)
                 self.assertEqual(cr.cuota_fija, D(cuota))
                 self.assertEqual(sum(f.cuota for f in cr.filas), D(total))
+
+    def test_ejemplo_3_si_pagas_tarde(self):
+        # Cuota de S/ 95.66 pagada con 5 días de atraso: mora 0.78 + interés 0.47 = S/ 96.91.
+        mora = interes_moratorio(D("95.66"), TEM_MORA, 5)
+        compensatorio = interes_compensatorio_mora(D("95.66"), TEM, 5)
+        self.assertEqual((mora, compensatorio), (D("0.78"), D("0.47")))
+        self.assertEqual(D("95.66") + mora + compensatorio, D("96.91"))
 
     def test_interes_por_cada_100_soles_segun_el_dia_de_compra(self):
         esperado = {1: (25, "2.49"), 10: (16, "1.59"), 20: (6, "0.59"), 21: (35, "3.51")}

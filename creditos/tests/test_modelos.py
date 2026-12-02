@@ -104,7 +104,8 @@ class EstadoCuentaYPagoTests(BaseCreditos):
         datos = dict(
             estado_cuenta=estado, usuario=self.usuario, fecha_pago_efectiva=date(2026, 11, 30),
             dias_mora=4, deuda_vencida=D("95.66"), interes_moratorio=D("0.62"),
-            a_mora=D("0.62"), a_interes=D("10.67"), a_capital=D("84.99"), monto_pagado=D("96.28"),
+            interes_compensatorio_mora=D("0.38"),  # caso E: el compensatorio sigue en la mora
+            a_mora=D("0.62"), a_interes=D("11.05"), a_capital=D("84.99"), monto_pagado=D("96.66"),
         )
         datos.update(extra)
         return Pago.objects.create(**datos)
