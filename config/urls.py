@@ -7,6 +7,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("cuentas.urls")),
     path("", include("creditos.urls")),
+    path("", include("catalogo.urls")),
+    path("", include("clientes.urls")),
 ]
 
 if settings.DEBUG:

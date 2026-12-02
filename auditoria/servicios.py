@@ -31,3 +31,20 @@ def registrar(usuario, tabla, operacion, id_registro=None, antes=None, despues=N
         datos_anteriores=_limpiar(antes),
         datos_nuevos=_limpiar(despues),
     )
+
+
+def instantanea(objeto, campos):
+    """Valores de `campos` de un objeto como texto, para `antes` y `despues`.
+
+    Las claves foráneas van como su id (`tienda` -> `tienda_id`); los archivos,
+    como su nombre; None, como texto vacío. Así la bitácora se puede leer y
+    comparar sin depender del modelo.
+    """
+    datos = {}
+    for campo in campos:
+        id_foraneo = f"{campo}_id"
+        valor = getattr(objeto, id_foraneo) if hasattr(objeto, id_foraneo) else getattr(objeto, campo)
+        if hasattr(valor, "name"):  # FieldFile
+            valor = valor.name or ""
+        datos[campo] = "" if valor is None else str(valor)
+    return datos

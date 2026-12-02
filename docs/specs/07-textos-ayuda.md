@@ -14,6 +14,8 @@
 | Giro | Elige el tipo de negocio. |
 | Dirección de la tienda | Calle, número y distrito del local. |
 | Estado de la tienda | Una tienda dada de baja no puede ingresar al sistema. |
+| Usuario del administrador | Con este usuario el dueño ingresa a su negocio. Letras, números y @ . + - _ |
+| Repite la contraseña | Escríbela igual que arriba. |
 
 ## Producto
 
@@ -26,7 +28,7 @@
 | Unidad de medida | Cómo se vende: unidad, kilo, litro, paquete, servicio, etc. |
 | Imagen | JPG o PNG de hasta 2 MB. |
 | Precio contado | Precio si se paga al momento. Debe ser mayor que 0. |
-| Precio de lista | Precio al fiado. No puede ser menor que el de contado. |
+| Precio de lista | Precio al fiado. No puede ser menor que el de contado. Si lo dejas vacío, es igual al de contado. |
 | Modalidad de venta | Si se puede fiar en un solo pago, en cuotas o de ambas formas. |
 | Estado | Un producto dado de baja no se puede vender. |
 
@@ -50,6 +52,7 @@
 | Hora de corte | Las compras posteriores pasan al mes siguiente. |
 | Día de pago | Día de cada mes en que debe pagar. Debe ser posterior al corte. |
 | Estado del cliente | No se puede dar de baja si tiene deuda. |
+| Usuario del cliente | Opcional. Si lo llenas, el cliente podrá ingresar para ver su cuenta. |
 
 ## Compra
 

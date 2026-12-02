@@ -105,7 +105,9 @@ class CondicionCredito(models.Model):
         max_length=3,
         choices=Moneda.choices,
         default=Moneda.PEN,
-        help_text="Soles o dólares; una sola por cliente.",
+        # El modelo admite USD, pero el alcance mínimo (P1) es solo soles: las
+        # pantallas no ofrecen la moneda y las compras en USD se rechazan (t8).
+        help_text="Soles (PEN). El sistema solo trabaja en soles.",
     )
 
     # Las tasas se guardan como fracción (3 % = 0.0300000). Los formularios (t7)

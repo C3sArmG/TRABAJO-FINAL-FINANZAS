@@ -1,6 +1,8 @@
 from django import forms
 from django.contrib.auth import authenticate
 from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.validators import UnicodeUsernameValidator
 
 from .models import Tienda, Usuario
 
@@ -68,3 +70,73 @@ class LoginForm(AuthenticationForm):
             raise forms.ValidationError(
                 self.error_messages["tienda_baja"], code="tienda_baja"
             )
+
+
+def estilo_bootstrap(form):
+    """Clases de Bootstrap para los campos de un formulario (t7)."""
+    for campo in form.fields.values():
+        widget = campo.widget
+        if isinstance(widget, forms.CheckboxInput):
+            clase = "form-check-input"
+        elif isinstance(widget, forms.Select):
+            clase = "form-select"
+        else:
+            clase = "form-control"
+        widget.attrs.setdefault("class", clase)
+
+
+class TiendaForm(forms.ModelForm):
+    """Datos de la tienda (alta y edición). El estado se cambia con la baja."""
+
+    class Meta:
+        model = Tienda
+        fields = ["ruc", "nombre_comercial", "giro", "direccion"]
+        labels = {"direccion": "Dirección de la tienda"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        estilo_bootstrap(self)
+
+
+class AdministradorTiendaForm(forms.Form):
+    """Credenciales del administrador del negocio que se crea con la tienda."""
+
+    username = forms.CharField(
+        label="Usuario del administrador",
+        max_length=50,
+        help_text="Con este usuario el dueño ingresa a su negocio. Letras, números y @ . + - _",
+    )
+    password1 = forms.CharField(
+        label="Contraseña",
+        widget=forms.PasswordInput,
+        help_text="Mínimo 8 caracteres, con letras y números.",
+    )
+    password2 = forms.CharField(
+        label="Repite la contraseña",
+        widget=forms.PasswordInput,
+        help_text="Escríbela igual que arriba.",
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        estilo_bootstrap(self)
+
+    def clean_username(self):
+        username = self.cleaned_data["username"]
+        UnicodeUsernameValidator()(username)
+        if Usuario.objects.filter(username__iexact=username).exists():
+            raise forms.ValidationError("Ya existe un usuario con ese nombre.")
+        return username
+
+    def clean(self):
+        datos = super().clean()
+        clave, repetida = datos.get("password1"), datos.get("password2")
+        if clave and repetida and clave != repetida:
+            self.add_error("password2", "Las contraseñas no coinciden.")
+        elif clave:
+            usuario = Usuario(username=datos.get("username", ""), rol=Usuario.Rol.ADMIN_NEGOCIO)
+            try:
+                validate_password(clave, usuario)
+            except forms.ValidationError as error:
+                self.add_error("password1", error)
+        return datos

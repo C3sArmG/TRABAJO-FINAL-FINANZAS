@@ -4,8 +4,8 @@
 <h1 class="h3 fw-bold">Panel de {{ tienda.nombre_comercial }}</h1>
 <p class="text-secondary">Productos, clientes, compras al fiado, pagos y reportes de tu negocio.</p>
 <div class="row g-3">
-  <div class="col-md-4"><div class="tarjeta-opcion"><div class="fw-semibold">Productos</div><div class="etiqueta">Pendiente (tarea t7)</div></div></div>
-  <div class="col-md-4"><div class="tarjeta-opcion"><div class="fw-semibold">Clientes y condiciones</div><div class="etiqueta">Pendiente (tarea t7)</div></div></div>
+  <div class="col-md-4"><a class="tarjeta-opcion d-block text-decoration-none text-reset" href="{% url 'catalogo:productos' %}"><div class="fw-semibold">Productos</div><div class="etiqueta">Lista, alta, edición y baja</div></a></div>
+  <div class="col-md-4"><a class="tarjeta-opcion d-block text-decoration-none text-reset" href="{% url 'clientes:clientes' %}"><div class="fw-semibold">Clientes y condiciones</div><div class="etiqueta">Datos, condiciones de crédito y disponible</div></a></div>
   <div class="col-md-4"><a class="tarjeta-opcion d-block text-decoration-none text-reset" href="{% url 'creditos:nueva_compra' %}"><div class="fw-semibold">Nueva compra</div><div class="etiqueta">Registrar una compra al fiado</div></a></div>
   <div class="col-md-4"><div class="tarjeta-opcion"><div class="fw-semibold">Cronograma y dashboard</div><div class="etiqueta">Pendiente (tarea t10)</div></div></div>
   <div class="col-md-4"><div class="tarjeta-opcion"><div class="fw-semibold">Corte y pagos</div><div class="etiqueta">Pendiente (tarea t9)</div></div></div>
