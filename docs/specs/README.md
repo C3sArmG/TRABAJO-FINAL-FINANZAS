@@ -34,12 +34,13 @@ Si cambian las asignaciones, manda el tablero.
 
 | # | Tema | Propuesta | Quién |
 |---|---|---|---|
-| P1 | Alcance mínimo (k2) | Todo lo de estas specs salvo USD y TCEA en pantalla de cliente | Harrison |
+| P1 | Alcance mínimo (k2) | Todo lo de estas specs salvo USD y TCEA en pantalla de cliente. **Solo soles: confirmado** (t8 rechaza compras con condición en USD) | Harrison |
 | P2 | Tope de tasa del BCRP | Falta el valor del tope. Conseguirlo o no validarlo | Abraham |
 | P3 | Roles | Campo `rol` en el usuario. | Dsel |
 | P4 | Condición usada para la mora | La vigente en la fecha de corte del estado de cuenta | Abraham, Fressia |
 | P5 | Registro de usuarios | Sin autorregistro: los crea el administrador | Dsel |
 | P6 | Bloqueo por 3 intentos fallidos | 15 minutos | Dsel |
+| P7 | Res. SBS 3274-2017 | Revisarla: es la norma de transparencia vigente que reemplazó a la 8181-2012 y no estaba en los materiales del curso | Grupo |
 
 ## Avisos
 

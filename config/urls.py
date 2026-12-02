@@ -6,6 +6,7 @@ from django.urls import include, path
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("cuentas.urls")),
+    path("", include("creditos.urls")),
 ]
 
 if settings.DEBUG:

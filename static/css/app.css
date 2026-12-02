@@ -38,3 +38,9 @@ body { background: var(--fondo); }
 
 .tarjeta-opcion { border: 1px dashed #b8c2d3; background: #fff; border-radius: .75rem; padding: 1rem 1.25rem; }
 .tarjeta-opcion .etiqueta { font-size: .75rem; color: #5b6b85; }
+
+a.tarjeta-opcion { border-style: solid; }
+a.tarjeta-opcion:hover { border-color: var(--azul-claro); box-shadow: 0 2px 8px rgba(18, 48, 90, .12); }
+
+.tabla-cifras td, .tabla-cifras th { white-space: nowrap; }
+.tabla-cifras .num { text-align: right; font-variant-numeric: tabular-nums; }

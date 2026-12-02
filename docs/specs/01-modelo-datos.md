@@ -34,7 +34,7 @@ Montos `DECIMAL(10,2)`. Tasas pactadas `DECIMAL(10,7)` guardadas como fracción 
 | unidad_medida | UND, KG, G, L, ML, PAQ, DOC, SERVICIO |
 | modalidad_venta | PAGO_UNICO, CUOTAS, AMBAS |
 | Producto.estado, Cliente.estado | ACTIVO, BAJA |
-| moneda | PEN, USD |
+| moneda | PEN, USD (el alcance mínimo, P1, usa solo PEN: t8 rechaza compras con condición en USD) |
 | tipo_tasa | EFECTIVA, NOMINAL |
 | periodos (días) | 1, 15, 30, 60, 90, 120, 180, 360 |
 | modalidad_pago | PAGO_UNICO, CUOTAS |
@@ -60,6 +60,10 @@ La "situación del cliente" (AL_DIA, POR_VENCER, EN_MORA, CANCELADO) se calcula,
 - Únicos: (tienda, codigo_producto), (tienda, dni), (compra, numero de cuota), (cliente, fecha_corte) en estado de cuenta, un pago por estado de cuenta
 
 Un CHECK no falla cuando un campo es nulo: toda condición sobre un campo opcional debe pedir `isnull=False` de forma explícita.
+
+## Significado de `Compra.interes_compensatorio` (t8)
+
+`interes_compensatorio` = total a pagar − importe. En cuotas es Σ cuotas − importe, e incluye el interés del periodo de gracia (`capital_capitalizado` − importe); en pago único es el interés de los días hasta la fecha de pago. Ver la decisión 1 de [05](05-compras-pantallas.md).
 
 ## Textos de ayuda
 

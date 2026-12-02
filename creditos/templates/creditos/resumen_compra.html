@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load formato %}
+{% block titulo %}Compra N.º {{ resumen.compra.pk }}{% endblock %}
+{% block contenido %}
+{% with compra=resumen.compra condicion=resumen.compra.condicion cliente=resumen.compra.cliente %}
+{# Hoja resumen del crédito (Res. SBS 8181-2012, art. 18). Solo lectura, con lo guardado. #}
+{# t10 puede reutilizar o reemplazar esta pantalla (cronograma para el cliente). #}
+<h1 class="h3 fw-bold">Hoja resumen de la compra N.º {{ compra.pk }}</h1>
+<p class="text-secondary">Esto es lo que quedó registrado. No se recalcula.</p>
+
+<section class="card shadow-sm mb-4" aria-labelledby="titulo-datos">
+  <div class="card-header fw-semibold" id="titulo-datos">Datos de la compra</div>
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-4">Cliente</dt><dd class="col-sm-8">{{ cliente.nombres }} {{ cliente.apellidos }} (DNI {{ cliente.dni }})</dd>
+      <dt class="col-sm-4">Compra N.º</dt><dd class="col-sm-8">{{ compra.pk }}</dd>
+      <dt class="col-sm-4">Fecha y hora</dt><dd class="col-sm-8">{{ compra.fecha_hora_compra|date:"d/m/Y H:i" }}</dd>
+      <dt class="col-sm-4">Moneda</dt><dd class="col-sm-8">Soles (PEN)</dd>
+      <dt class="col-sm-4">Importe</dt><dd class="col-sm-8 fw-bold">{{ compra.importe|soles }}</dd>
+      <dt class="col-sm-4">Modalidad de pago</dt><dd class="col-sm-8">{{ compra.get_modalidad_pago_display }}{% if compra.n_cuotas %} ({{ compra.n_cuotas }} cuotas){% endif %}</dd>
+      <dt class="col-sm-4">Fecha de corte</dt><dd class="col-sm-8">{{ compra.fecha_corte|date:"d/m/Y" }}</dd>
+      <dt class="col-sm-4">Fecha de pago</dt><dd class="col-sm-8">{{ compra.fecha_pago|date:"d/m/Y" }}</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="card shadow-sm mb-4" aria-labelledby="titulo-productos">
+  <div class="card-header fw-semibold" id="titulo-productos">Productos</div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-sm tabla-cifras mb-0">
+        <thead><tr><th>Producto</th><th class="num">Cantidad</th><th class="num">Precio de lista</th><th class="num">Subtotal</th></tr></thead>
+        <tbody>
+        {% for detalle in compra.detalles.all %}
+          <tr><td>{{ detalle.producto }}</td><td class="num">{{ detalle.cantidad|cantidad }}</td><td class="num">{{ detalle.precio_lista|soles }}</td><td class="num">{{ detalle.subtotal|soles }}</td></tr>
+        {% endfor %}
+        </tbody>
+        <tfoot><tr><th colspan="3" class="text-end">Total</th><th class="num">{{ compra.importe|soles }}</th></tr></tfoot>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="card shadow-sm mb-4" aria-labelledby="titulo-tasas">
+  <div class="card-header fw-semibold" id="titulo-tasas">Tasas</div>
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-4">TEM</dt><dd class="col-sm-8">{{ compra.tem|tasa }} ({{ compra.tem|porcentaje_guardado }})</dd>
+      <dt class="col-sm-4">TEA equivalente</dt><dd class="col-sm-8">{{ resumen.tea|porcentaje7 }}<div class="form-text">Tasa efectiva anual: lo que crece la deuda en 12 meses con la TEM de esta compra.</div></dd>
+      <dt class="col-sm-4">Tasa moratoria</dt>
+      <dd class="col-sm-8">{{ condicion.valor_tasa_m|porcentaje_guardado }} · tasa {{ condicion.get_tipo_tasa_m_display|lower }} · periodo {{ condicion.get_periodo_m_display|lower }}{% if condicion.tipo_tasa_m == "NOMINAL" %} · capitalización {{ condicion.get_capitalizacion_m_display|lower }}{% endif %}</dd>
+      <dt class="col-sm-4">TCEA</dt><dd class="col-sm-8">{{ compra.tcea|tasa }} ({{ compra.tcea|porcentaje_guardado }})<div class="form-text">Costo efectivo anual del crédito: incluye todo lo que el cliente paga de más. Sirve para comparar con otros créditos.</div></dd>
+    </dl>
+  </div>
+</section>
+
+<section class="card shadow-sm mb-4" aria-labelledby="titulo-pago">
+  <div class="card-header fw-semibold" id="titulo-pago">{% if compra.n_cuotas %}Cronograma de {{ compra.n_cuotas }} cuotas{% else %}Pago único{% endif %}</div>
+  <div class="card-body">
+    {% if resumen.filas %}
+      <p class="small text-secondary mb-2">Capital capitalizado hasta la fecha de pago: {{ compra.capital_capitalizado|soles }}. Cuota fija: {{ compra.cuota_fija|soles }}.</p>
+      {% include "creditos/_cronograma.html" with filas=resumen.filas total_interes=compra.interes_compensatorio total_amortizado=compra.capital_capitalizado total_a_pagar=resumen.total_a_pagar %}
+      <p class="mb-1"><strong>Intereses totales:</strong> {{ compra.interes_compensatorio|soles }}, de los cuales {{ resumen.interes_gracia|soles }} corresponden al periodo de gracia.</p>
+    {% else %}
+      <dl class="row mb-0">
+        <dt class="col-sm-4">Importe</dt><dd class="col-sm-8">{{ compra.importe|soles }}</dd>
+        <dt class="col-sm-4">Interés</dt><dd class="col-sm-8">{{ compra.interes_compensatorio|soles }}</dd>
+        <dt class="col-sm-4">Fecha de pago</dt><dd class="col-sm-8">{{ compra.fecha_pago|date:"d/m/Y" }}</dd>
+      </dl>
+    {% endif %}
+    <p class="mt-2 mb-0"><strong>Total a pagar:</strong> {{ resumen.total_a_pagar|soles }}</p>
+  </div>
+</section>
+
+<div class="d-flex gap-2">
+  <a class="btn btn-principal" href="{% url 'creditos:nueva_compra' %}">Registrar otra compra</a>
+  <a class="btn btn-outline-primary" href="{% url 'cuentas:panel_negocio' %}">Volver al panel</a>
+</div>
+{% endwith %}
+{% endblock %}

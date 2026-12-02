@@ -53,9 +53,15 @@ Pruebas automáticas:
 python manage.py test
 ```
 
+Con SQLite se omiten las pruebas de concurrencia (`ComprasConcurrentes`): SQLite no admite el bloqueo de filas (`select_for_update`) que esas pruebas comprueban. Para correrlas hace falta PostgreSQL (con un usuario que pueda crear la base de pruebas):
+
+```bash
+DATABASE_URL=postgres://usuario:clave@localhost:5432/cuenta_corriente python manage.py test
+```
+
 ## Estado
 
-En desarrollo. Ya están el modelo de datos completo, el ingreso con usuario y contraseña, los roles, la auditoría y el cálculo financiero (`creditos/calculo.py`). Faltan los CRUD, las compras, el corte y los pagos.
+En desarrollo. Ya están el modelo de datos completo, el ingreso con usuario y contraseña, los roles, la auditoría y el cálculo financiero (`creditos/calculo.py`). Faltan los CRUD, el corte y los pagos; las compras (t8) ya están, en soles, con vista previa y hoja resumen.
 
 ## Cómo trabajar
 

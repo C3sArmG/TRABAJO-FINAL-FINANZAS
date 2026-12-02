@@ -92,6 +92,7 @@ class Compra(models.Model):
         blank=True,
         help_text="Desde 2 hasta el máximo del cliente.",
     )
+    # En soles: el alcance mínimo (P1) solo admite créditos en soles.
     importe = models.DecimalField(max_digits=10, decimal_places=2)
     tem = models.DecimalField(max_digits=12, decimal_places=7)
     fecha_corte = models.DateField()

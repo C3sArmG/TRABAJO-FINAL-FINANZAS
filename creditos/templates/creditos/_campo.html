@@ -1,0 +1,7 @@
+{% load formato %}
+{# Un campo con etiqueta, ayuda y errores (Bootstrap). Uso: include con campo=form.x #}
+{# Los ids de ayuda y error salen de auto_id, único también en cada fila del formset. #}
+<label class="form-label fw-semibold" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+{{ campo|con_ayuda }}
+{% if campo.help_text %}<div class="form-text" id="{{ campo.auto_id }}_ayuda">{{ campo.help_text }}</div>{% endif %}
+{% if campo.errors %}<div id="{{ campo.auto_id }}_error">{% for error in campo.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>{% endif %}
