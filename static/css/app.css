@@ -1,0 +1,40 @@
+:root {
+  --azul: #12305a;
+  --azul-claro: #1d4a85;
+  --verde: #1a8a54;
+  --fondo: #f3f5f9;
+}
+
+body { background: var(--fondo); }
+
+.app-navbar { background: var(--azul); }
+
+.btn-principal {
+  background: var(--verde);
+  border-color: var(--verde);
+  color: #fff;
+  font-weight: 600;
+}
+.btn-principal:hover, .btn-principal:focus { background: #157046; border-color: #157046; color: #fff; }
+
+.login-pagina { min-height: 100vh; display: flex; }
+.login-lateral {
+  background: var(--azul);
+  color: #fff;
+  flex: 1 1 45%;
+  padding: 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.login-lateral h1 { font-weight: 700; font-size: 2.2rem; }
+.login-contenido { flex: 1 1 55%; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+.login-tarjeta { width: 100%; max-width: 420px; }
+
+@media (max-width: 768px) {
+  .login-pagina { flex-direction: column; }
+  .login-lateral { padding: 2rem; flex: 0 0 auto; }
+}
+
+.tarjeta-opcion { border: 1px dashed #b8c2d3; background: #fff; border-radius: .75rem; padding: 1rem 1.25rem; }
+.tarjeta-opcion .etiqueta { font-size: .75rem; color: #5b6b85; }

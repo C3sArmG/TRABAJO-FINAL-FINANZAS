@@ -23,9 +23,9 @@ Campos y valores en [01](01-modelo-datos.md).
 
 ## Auditoría
 
-`auditoria.registrar(usuario, tabla, operacion, id_registro, antes=None, despues=None)`
+`from auditoria.servicios import registrar` → `registrar(usuario, tabla, operacion, id_registro, antes=None, despues=None)`
 
-La usan todas las tareas que escriben datos (t3, t7, t8, t9). **Publicarla primero.** Nunca guarda contraseñas.
+Ya está disponible (se creó con t3 para registrar los ingresos). `operacion` es una de `Auditoria.Operacion` (LOGIN, INSERT, UPDATE, DELETE, CONSULTA). La usan todas las tareas que escriben datos (t7, t8, t9). Nunca guarda contraseñas ni claves.
 
 ## Terminado cuando
 

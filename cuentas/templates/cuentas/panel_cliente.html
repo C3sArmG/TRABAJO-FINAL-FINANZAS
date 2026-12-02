@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Mi cuenta{% endblock %}
+{% block contenido %}
+<h1 class="h3 fw-bold">Mi cuenta en {{ tienda.nombre_comercial }}</h1>
+<p class="text-secondary">Aquí verás tu estado de cuenta, tu cronograma y tus fechas de pago.</p>
+<div class="row g-3">
+  <div class="col-md-6"><div class="tarjeta-opcion"><div class="fw-semibold">Estado de cuenta</div><div class="etiqueta">Pendiente (tareas t9 y t10)</div></div></div>
+  <div class="col-md-6"><div class="tarjeta-opcion"><div class="fw-semibold">Cronograma de pagos</div><div class="etiqueta">Pendiente (tarea t10)</div></div></div>
+</div>
+{% endblock %}

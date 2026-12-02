@@ -11,7 +11,7 @@ El usuario es un modelo propio (`AbstractUser`) y `AUTH_USER_MODEL` se define de
 | Entidad | Campos (además de la clave primaria) |
 |---|---|
 | Tienda | ruc (11, único), nombre_comercial (100), giro, direccion (150), estado, fecha_alta |
-| Usuario | tienda (nulo solo para admin del sistema), username (50, único), password (hash de Django), rol, is_active |
+| Usuario | tienda (nulo solo para admin del sistema), username (50, único), password (hash de Django), rol, is_active, intentos_fallidos, bloqueado_hasta (para el bloqueo de [03](03-acceso-roles.md)) |
 | Producto | tienda, codigo_producto (20, único por tienda), descripcion (150), marca (50), proveedor (100), unidad_medida, imagen, precio_contado, precio_lista, modalidad_venta, estado |
 | Cliente | tienda, usuario (nulo), dni (8, único por tienda), nombres (60), apellidos (60), direccion (150), telefono (9), estado |
 | CondicionCredito | cliente, moneda, tipo_tasa_c, periodo_c, valor_tasa_c, capitalizacion_c, tipo_tasa_m, periodo_m, valor_tasa_m, capitalizacion_m, limite_credito, max_cuotas, dia_corte, hora_corte, dia_pago, vigente_desde, vigente_hasta |
@@ -54,9 +54,21 @@ La "situación del cliente" (AL_DIA, POR_VENCER, EN_MORA, CANCELADO) se calcula,
 - 1 ≤ dia_corte < dia_pago ≤ 30
 - cantidad > 0
 - monto_pagado = a_mora + a_interes + a_capital
+- Usuario: sin tienda solo si el rol es ADMIN_SISTEMA
+- Compra: en cuotas exige n_cuotas ≥ 2; pago único no lleva cuotas; fecha_pago > fecha_corte
+- Condición nominal exige capitalización, y la capitalización no supera el periodo
+- Únicos: (tienda, codigo_producto), (tienda, dni), (compra, numero de cuota), (cliente, fecha_corte) en estado de cuenta, un pago por estado de cuenta
+
+Un CHECK no falla cuando un campo es nulo: toda condición sobre un campo opcional debe pedir `isnull=False` de forma explícita.
+
+## Textos de ayuda
+
+Los campos de los modelos ya llevan su `help_text` (ver [07](07-textos-ayuda.md)). Los formularios que usen `ModelForm` lo heredan. Los formularios propios (compra, pago) deben ponerlo ellos.
+
+Las tasas se guardan como fracción, pero la ayuda dice "en porcentaje": el formulario de condiciones (t7) debe dividir entre 100 al guardar.
 
 ## Terminado cuando
 
-- [ ] Las migraciones corren en una base PostgreSQL vacía.
-- [ ] Las restricciones rechazan datos inválidos.
-- [ ] Existe la tabla de auditoría.
+- [x] Las migraciones corren en una base PostgreSQL vacía.
+- [x] Las restricciones rechazan datos inválidos.
+- [x] Existe la tabla de auditoría.
